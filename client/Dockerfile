@@ -1,4 +1,4 @@
-FROM node:18-alpine
+FROM node:20-alpine
 
 WORKDIR /app
 
@@ -13,4 +13,4 @@ RUN npm install -g serve
 
 EXPOSE 6000
 
-CMD ["serve", "-s", "dist", "-l", "6000"]
+CMD ["serve", "-s", "dist", "-l", "6000", "-n"]
