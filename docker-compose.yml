@@ -35,6 +35,8 @@ services:
     build:
       context: .
       dockerfile: ./client/Dockerfile
+      args:
+        - VITE_API_URL=${VITE_API_URL:-http://localhost:6001}
     container_name: diploma-client
     restart: always
     expose:
