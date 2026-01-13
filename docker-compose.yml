@@ -14,7 +14,9 @@ services:
       - postgres_data:/var/lib/postgresql/data
 
   server:
-    build: ./server
+    build:
+      context: .
+      dockerfile: ./server/Dockerfile
     container_name: diploma-server
     restart: always
     ports:
