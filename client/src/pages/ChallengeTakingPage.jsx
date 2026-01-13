@@ -14,7 +14,7 @@ const ChallengeTakingPage = () => {
     const [passed, setPassed] = useState(false);
 
     useEffect(() => {
-        axios.get(`http://localhost:3000/api/challenges/${id}`)
+        axios.get(`http://localhost:6001/api/challenges/${id}`)
             .then(res => {
                 setChallenge(res.data);
                 setCode(res.data.starter_code);
@@ -27,7 +27,7 @@ const ChallengeTakingPage = () => {
         setOutput('Running tests...');
         setPassed(false);
         try {
-            const res = await axios.post(`http://localhost:3000/api/challenges/${id}/submit`, {
+            const res = await axios.post(`http://localhost:6001/api/challenges/${id}/submit`, {
                 code,
                 userId: user.id
             });

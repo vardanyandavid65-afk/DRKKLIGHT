@@ -22,7 +22,7 @@ const PlaygroundPage = () => {
     const shareId = params.get('shareId');
     if (shareId) {
       setLoading(true);
-      axios.get(`http://localhost:3000/api/snippets/${shareId}`)
+      axios.get(`http://localhost:6001/api/snippets/${shareId}`)
         .then(res => {
           setLanguage(res.data.language);
           setCode(res.data.source_code);
@@ -42,7 +42,7 @@ const PlaygroundPage = () => {
 
   const handleShare = async () => {
     try {
-      const res = await axios.post('http://localhost:3000/api/snippets', { language, sourceCode: code });
+      const res = await axios.post('http://localhost:6001/api/snippets', { language, sourceCode: code });
       const url = `${window.location.origin}/playground?shareId=${res.data.id}`;
       setShareUrl(url);
       navigator.clipboard.writeText(url);
@@ -58,7 +58,7 @@ const PlaygroundPage = () => {
     setLoading(true);
     setOutput('Running...');
     try {
-      const response = await axios.post('http://localhost:3000/api/execute', {
+      const response = await axios.post('http://localhost:6001/api/execute', {
         language,
         version: LANGUAGES[language].version,
         sourceCode: code

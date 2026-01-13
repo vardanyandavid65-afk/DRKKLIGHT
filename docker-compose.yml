@@ -9,9 +9,34 @@ services:
       POSTGRES_PASSWORD: password
       POSTGRES_DB: diplomadb
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+
+  server:
+    build: ./server
+    container_name: diploma-server
+    restart: always
+    ports:
+      - "6001:6001"
+    environment:
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=diplomadb
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - PORT=6001
+    depends_on:
+      - postgres
+
+  client:
+    build: ./client
+    container_name: diploma-client
+    restart: always
+    ports:
+      - "6000:6000"
+    depends_on:
+      - server
 
 volumes:
   postgres_data:

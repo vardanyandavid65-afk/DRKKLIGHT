@@ -50,7 +50,7 @@ export const AuthProvider = ({ children }) => {
     if (!user) return;
     try {
         const token = btoa(user.id); // Simple mock token as per backend logic
-        const response = await fetch('http://localhost:3000/api/auth/me', {
+        const response = await fetch('http://localhost:6001/api/auth/me', {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         if (response.ok) {

@@ -7,7 +7,7 @@ const QuizzesPage = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    axios.get('http://localhost:3000/api/quizzes')
+    axios.get('http://localhost:6001/api/quizzes')
       .then(res => {
         setQuizzes(res.data);
         setLoading(false);

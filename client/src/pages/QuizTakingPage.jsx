@@ -11,7 +11,7 @@ const QuizTakingPage = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    axios.get(`http://localhost:3000/api/quizzes/${id}`)
+    axios.get(`http://localhost:6001/api/quizzes/${id}`)
       .then(res => {
         setQuiz(res.data);
         setLoading(false);
@@ -25,7 +25,7 @@ const QuizTakingPage = () => {
 
   const handleSubmit = async () => {
     try {
-      const res = await axios.post(`http://localhost:3000/api/quizzes/${id}/submit`, { answers });
+      const res = await axios.post(`http://localhost:6001/api/quizzes/${id}/submit`, { answers });
       setResult(res.data);
     } catch (error) {
       console.error(error);

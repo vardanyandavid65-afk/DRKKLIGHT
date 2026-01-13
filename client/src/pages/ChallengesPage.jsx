@@ -8,7 +8,7 @@ const ChallengesPage = () => {
     const { t } = useTranslation();
 
     useEffect(() => {
-        axios.get('http://localhost:3000/api/challenges')
+        axios.get('http://localhost:6001/api/challenges')
             .then(res => setChallenges(res.data))
             .catch(err => console.error(err));
     }, []);

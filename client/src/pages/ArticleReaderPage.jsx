@@ -13,18 +13,18 @@ const ArticleReaderPage = () => {
 
   useEffect(() => {
     // Increment view count
-    axios.post(`http://localhost:3000/api/articles/${id}/view`).catch(console.error);
+    axios.post(`http://localhost:6001/api/articles/${id}/view`).catch(console.error);
 
     // Fetch Article Logic
     const fetchArticle = async () => {
         try {
-            const res = await axios.get(`http://localhost:3000/api/articles/${id}`);
+            const res = await axios.get(`http://localhost:6001/api/articles/${id}`);
             setArticle(res.data);
             
             // Check if user liked
             if (user && user.id) {
                try {
-                  const likeRes = await axios.get(`http://localhost:3000/api/articles/${id}/like-status?userId=${user.id}`);
+                  const likeRes = await axios.get(`http://localhost:6001/api/articles/${id}/like-status?userId=${user.id}`);
                   setLiked(likeRes.data.liked);
                } catch (e) {
                  console.error("Failed to check like status", e);
@@ -42,7 +42,7 @@ const ArticleReaderPage = () => {
         return;
     }
     try {
-        const res = await axios.post(`http://localhost:3000/api/articles/${id}/like`, { userId: user.id });
+        const res = await axios.post(`http://localhost:6001/api/articles/${id}/like`, { userId: user.id });
         setLiked(res.data.liked);
         if (res.data.liked) {
           toast.success("Added to favorites!");
