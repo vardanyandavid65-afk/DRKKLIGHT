@@ -1,0 +1,44 @@
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import axios from 'axios';
+
+const QuizzesPage = () => {
+  const [quizzes, setQuizzes] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    axios.get('http://localhost:3000/api/quizzes')
+      .then(res => {
+        setQuizzes(res.data);
+        setLoading(false);
+      })
+      .catch(err => {
+        console.error(err);
+        setLoading(false);
+      });
+  }, []);
+
+  if (loading) return <div className="text-center text-sec" style={{ marginTop: '2rem' }}>Loading quizzes...</div>;
+
+  return (
+    <div>
+      <div className="flex-between mb-4">
+        <h2>Available Quizzes</h2>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.5rem' }}>
+        {quizzes.map(quiz => (
+          <div key={quiz.id} className="card" style={{ display: 'flex', flexDirection: 'column' }}>
+            <h3 style={{ fontSize: '1.25rem', marginBottom: '0.5rem' }}>{quiz.title}</h3>
+            <p className="text-sec" style={{ flex: 1, marginBottom: '1.5rem', fontSize: '0.95rem' }}>{quiz.description}</p>
+            <div className="flex-between">
+                <span className="badge">{quiz.language}</span>
+                <Link to={`/quizzes/${quiz.id}`} className="btn btn-primary" style={{ padding: '0.4rem 1rem', fontSize: '0.9rem' }}>Start Quiz</Link>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export default QuizzesPage;
