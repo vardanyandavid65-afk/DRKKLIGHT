@@ -8,7 +8,7 @@ const ChallengesPage = () => {
     const { t } = useTranslation();
 
     useEffect(() => {
-        axios.get('http://localhost:6001/api/challenges')
+        axios.get(`${import.meta.env.VITE_API_URL}/api/challenges`)
             .then(res => setChallenges(res.data))
             .catch(err => console.error(err));
     }, []);

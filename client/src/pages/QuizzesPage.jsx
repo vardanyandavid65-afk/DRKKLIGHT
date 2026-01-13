@@ -7,7 +7,7 @@ const QuizzesPage = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    axios.get('http://localhost:6001/api/quizzes')
+    axios.get(`${import.meta.env.VITE_API_URL}/api/quizzes`)
       .then(res => {
         setQuizzes(res.data);
         setLoading(false);

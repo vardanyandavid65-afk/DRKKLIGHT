@@ -18,7 +18,7 @@ const LoginPage = () => {
     const endpoint = isLogin ? '/api/auth/login' : '/api/auth/signup';
     
     try {
-      const res = await axios.post(`http://localhost:6001${endpoint}`, { email, password });
+      const res = await axios.post(`${import.meta.env.VITE_API_URL}${endpoint}`, { email, password });
       
       if (res.data.token || res.data.user) {
         if (isLogin) {

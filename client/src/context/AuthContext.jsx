@@ -50,7 +50,9 @@ export const AuthProvider = ({ children }) => {
     if (!user) return;
     try {
         const token = btoa(user.id); // Simple mock token as per backend logic
-        const response = await fetch('http://localhost:6001/api/auth/me', {
+        import.meta.env.VITE_API_URL
+        
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/auth/me`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         if (response.ok) {

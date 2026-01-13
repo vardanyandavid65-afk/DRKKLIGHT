@@ -16,7 +16,7 @@ const ArticlesPage = () => {
 
   useEffect(() => {
     // Fetch initial data
-    axios.get('http://localhost:6001/api/articles')
+    axios.get(`${import.meta.env.VITE_API_URL}/api/articles`)
       .then(res => {
         setArticles(res.data);
         const cats = ['All', ...new Set(res.data.map(a => a.category))];
@@ -27,7 +27,7 @@ const ArticlesPage = () => {
       
     // Fetch user liked IDs if user exists
     if (user) {
-        axios.get(`http://localhost:6001/api/articles/user-likes/${user.id}`)
+        axios.get(`${import.meta.env.VITE_API_URL}/api/articles/user-likes/${user.id}`)
              .then(res => setLikedArticlesIds(res.data.map(item => item.article_id)))
              .catch(console.error);
     }
