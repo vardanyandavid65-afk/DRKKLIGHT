@@ -12,7 +12,7 @@ const generateId = (length = 8) => {
 router.post('/', async (req, res) => {
   const { language, sourceCode } = req.body;
   if (!language || !sourceCode) {
-    return res.status(400).json({ message: 'Language and source code required' });
+    return res.status(400).json({ message: req.t('language_and_source_required') });
   }
 
   try {
@@ -24,7 +24,7 @@ router.post('/', async (req, res) => {
     res.status(201).json({ id });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: 'Server error' });
+    res.status(500).json({ message: req.t('server_error') });
   }
 });
 
@@ -33,12 +33,12 @@ router.get('/:id', async (req, res) => {
   try {
     const result = await db.query('SELECT * FROM snippets WHERE id = $1', [req.params.id]);
     if (result.rowCount === 0) {
-      return res.status(404).json({ message: 'Snippet not found' });
+      return res.status(404).json({ message: req.t('snippet_not_found') });
     }
     res.json(result.rows[0]);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: 'Server error' });
+    res.status(500).json({ message: req.t('server_error') });
   }
 });
 

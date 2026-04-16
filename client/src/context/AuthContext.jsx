@@ -1,4 +1,5 @@
 import React, { createContext, useState, useContext } from 'react';
+import i18n from '../i18n';
 
 const AuthContext = createContext(null);
 
@@ -53,7 +54,10 @@ export const AuthProvider = ({ children }) => {
         import.meta.env.VITE_API_URL
         
         const response = await fetch(`${import.meta.env.VITE_API_URL}/api/auth/me`, {
-            headers: { 'Authorization': `Bearer ${token}` }
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Accept-Language': i18n.resolvedLanguage || i18n.language || 'en'
+            }
         });
         if (response.ok) {
             const data = await response.json();

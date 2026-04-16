@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require("express");
 const cors = require("cors");
 const bodyParser = require("body-parser");
@@ -43,6 +44,7 @@ app.use('/api/quizzes', quizRoutes);
 app.use('/api/challenges', require('./routes/challenges'));
 app.use('/api/articles', articleRoutes);
 app.use('/api/execute', executeRoutes);
+app.use('/api/ai', require('./routes/ai'));
 
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);

@@ -13,8 +13,13 @@ i18n
       en: { translation: enTranslation },
       hy: { translation: hyTranslation }
     },
-    // lng: 'en', // Remove hardcoded language to let detector work
+    supportedLngs: ['en', 'hy'],
+    nonExplicitSupportedLngs: true,
     fallbackLng: 'en',
+    detection: {
+      order: ['localStorage', 'navigator'],
+      caches: ['localStorage']
+    },
     interpolation: {
       escapeValue: false 
     }

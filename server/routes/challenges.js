@@ -7,14 +7,29 @@ const axios = require('axios');
 router.get('/', async (req, res) => {
     try {
         const lang = req.lang || 'en';
+        const parsedUserId = Number.parseInt(req.query.userId, 10);
+        const userId = Number.isInteger(parsedUserId) ? parsedUserId : null;
         const query = `
-            SELECT id, 
-                   COALESCE(title_${lang}, title_en) as title, 
-                   COALESCE(description_${lang}, description_en) as description, 
-                   difficulty, xp_reward, language 
-            FROM challenges ORDER BY id ASC
+            SELECT c.id, 
+                   COALESCE(c.title_${lang}, c.title_en, c.title) as title, 
+                   COALESCE(c.description_${lang}, c.description_en, c.description) as description, 
+                   c.difficulty,
+                   c.xp_reward,
+                   c.language,
+                   CASE
+                     WHEN $1::int IS NULL THEN FALSE
+                     ELSE EXISTS (
+                       SELECT 1
+                       FROM user_attempts ua
+                       WHERE ua.user_id = $1
+                         AND ua.challenge_id = c.id
+                         AND ua.passed = TRUE
+                     )
+                   END AS completed
+            FROM challenges c
+            ORDER BY c.id ASC
         `;
-        const result = await db.query(query);
+        const result = await db.query(query, [userId]);
         res.json(result.rows);
     } catch (err) {
         console.error(err);
@@ -28,13 +43,13 @@ router.get('/:id', async (req, res) => {
         const lang = req.lang || 'en';
         const query = `
             SELECT id, 
-                   COALESCE(title_${lang}, title_en) as title, 
-                   COALESCE(description_${lang}, description_en) as description, 
+                   COALESCE(title_${lang}, title_en, title) as title, 
+                   COALESCE(description_${lang}, description_en, description) as description, 
                    starter_code, test_code, xp_reward, language, difficulty
             FROM challenges WHERE id = $1
         `;
         const result = await db.query(query, [req.params.id]);
-        if (result.rowCount === 0) return res.status(404).json({ message: req.t ? req.t('quiz_not_found') : 'Not found' });
+        if (result.rowCount === 0) return res.status(404).json({ message: req.t ? req.t('challenge_not_found') : 'Not found' });
         res.json(result.rows[0]);
     } catch (err) {
         console.error(err);
@@ -47,20 +62,21 @@ router.post('/:id/submit', async (req, res) => {
     const { code, userId } = req.body;
     const challengeId = req.params.id;
 
-    if (!code || !userId) return res.status(400).json({ message: 'Code and User ID required' });
+    if (!code || !userId) return res.status(400).json({ message: req.t ? req.t('code_and_user_required') : 'Code and User ID required' });
 
     try {
         const challengeRes = await db.query('SELECT * FROM challenges WHERE id = $1', [challengeId]);
-        if (challengeRes.rowCount === 0) return res.status(404).json({ message: 'Challenge not found' });
+        if (challengeRes.rowCount === 0) return res.status(404).json({ message: req.t ? req.t('challenge_not_found') : 'Challenge not found' });
         const challenge = challengeRes.rows[0];
 
         // Combine logic + test
         const finalCode = code + '\n\n' + challenge.test_code;
 
-        // Execute via Piston (Public API)
-        const response = await axios.post('https://emkc.org/api/v2/piston/execute', {
+        // Execute via self-hosted Piston
+        const PISTON_URL = process.env.PISTON_URL || 'http://localhost:2000/api/v2/execute';
+        const response = await axios.post(PISTON_URL, {
             language: challenge.language,
-            version: '18.15.0', // Hardcoded for JS for now
+            version: '*',
             files: [{ content: finalCode }]
         });
 

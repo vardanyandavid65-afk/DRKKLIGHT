@@ -1,7 +1,7 @@
 version: "3.8"
 services:
   postgres:
-    image: postgres:15-alpine
+    image: pgvector/pgvector:pg15
     container_name: diploma-postgres
     restart: always
     environment:
@@ -12,6 +12,16 @@ services:
       - "127.0.0.1:5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+
+  piston:
+    image: ghcr.io/engineer-man/piston
+    container_name: diploma-piston
+    restart: always
+    privileged: true
+    ports:
+      - "127.0.0.1:2000:2000"
+    volumes:
+      - piston_data:/piston
 
   server:
     build:
@@ -28,8 +38,10 @@ services:
       - POSTGRES_HOST=postgres
       - POSTGRES_PORT=5432
       - PORT=6001
+      - PISTON_URL=http://piston:2000/api/v2/execute
     depends_on:
       - postgres
+      - piston
 
   client:
     build:
@@ -58,3 +70,4 @@ services:
 
 volumes:
   postgres_data:
+  piston_data:

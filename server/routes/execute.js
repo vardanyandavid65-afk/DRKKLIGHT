@@ -7,11 +7,11 @@ router.post('/', async (req, res) => {
   const { language, sourceCode, version = "*" } = req.body;
 
   if (!language || !sourceCode) {
-    return res.status(400).json({ message: 'Language and sourceCode are required' });
+    return res.status(400).json({ message: req.t('language_and_source_required') });
   }
 
-  // Piston API URL
-  const PISTON_API = 'https://emkc.org/api/v2/piston/execute';
+  // Piston API URL (self-hosted)
+  const PISTON_API = process.env.PISTON_URL || 'http://localhost:2000/api/v2/execute';
 
   try {
     // Attempt to call Piston
@@ -27,7 +27,7 @@ router.post('/', async (req, res) => {
     res.json(response.data);
   } catch (error) {
     console.error('Piston Execution Failed:', error.message);
-    
+
     // Fallback Mock Response
     res.json({
       run: {

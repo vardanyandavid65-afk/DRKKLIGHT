@@ -10,6 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@assistant-ui/react": "^0.12.24",
+    "@assistant-ui/styles": "^0.3.7",
     "@monaco-editor/react": "^4.7.0",
     "axios": "^1.13.2",
     "i18next": "^25.7.4",

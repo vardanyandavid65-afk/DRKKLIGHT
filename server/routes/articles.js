@@ -8,10 +8,11 @@ router.get('/', async (req, res) => {
     const lang = req.lang || 'en';
     const query = `
       SELECT id, 
-             COALESCE(title_${lang}, title_en) as title, 
-             COALESCE(content_${lang}, content_en) as content, 
-             COALESCE(category_${lang}, category_en) as category, 
-             views, likes, time_to_read 
+             COALESCE(title_${lang}, title_en, title) as title, 
+             COALESCE(description_${lang}, description_en, description) as description,
+             COALESCE(content_${lang}, content_en, content) as content, 
+             COALESCE(category_${lang}, category_en, category) as category, 
+             views, likes, time_to_read, video_id
       FROM articles ORDER BY id ASC
     `;
     const result = await db.query(query);
@@ -28,10 +29,11 @@ router.get('/:id', async (req, res) => {
     const lang = req.lang || 'en';
     const query = `
       SELECT id, 
-             COALESCE(title_${lang}, title_en) as title, 
-             COALESCE(content_${lang}, content_en) as content, 
-             COALESCE(category_${lang}, category_en) as category, 
-             views, likes, time_to_read 
+             COALESCE(title_${lang}, title_en, title) as title, 
+             COALESCE(description_${lang}, description_en, description) as description,
+             COALESCE(content_${lang}, content_en, content) as content, 
+             COALESCE(category_${lang}, category_en, category) as category, 
+             views, likes, time_to_read, video_id
       FROM articles WHERE id = $1
     `;
     const result = await db.query(query, [req.params.id]);
@@ -59,7 +61,7 @@ router.post('/:id/view', async (req, res) => {
 
     if (check.rowCount > 0) {
         // Already viewed, ignore
-        return res.json({ success: true, message: 'View already counted' });
+        return res.json({ success: true, message: req.t('view_already_counted') });
     }
 
     // Log view and increment count
@@ -78,7 +80,7 @@ router.post('/:id/like', async (req, res) => {
   const userId = req.body.userId; 
   const articleId = req.params.id;
 
-  if (!userId) return res.status(400).json({ message: 'User ID required' });
+  if (!userId) return res.status(400).json({ message: req.t('user_id_required') });
 
   try {
     const check = await db.query('SELECT * FROM user_likes WHERE user_id = $1 AND article_id = $2', [userId, articleId]);
@@ -108,7 +110,7 @@ router.get('/:id/like-status', async (req, res) => {
         const check = await db.query('SELECT * FROM user_likes WHERE user_id = $1 AND article_id = $2', [userId, articleId]);
         res.json({ liked: check.rowCount > 0 });
     } catch (err) {
-        res.status(500).json({ error: 'Database error' });
+        res.status(500).json({ error: req.t('database_error') });
     }
 });
 
@@ -118,7 +120,7 @@ router.get('/user-likes/:userId', async (req, res) => {
         const result = await db.query('SELECT article_id FROM user_likes WHERE user_id = $1', [req.params.userId]);
         res.json(result.rows);
     } catch (err) {
-        res.status(500).json({ error: 'Database error' });
+        res.status(500).json({ error: req.t('database_error') });
     }
 });
 

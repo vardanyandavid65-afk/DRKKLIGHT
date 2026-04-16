@@ -5,7 +5,7 @@ const pool = new Pool({
   host: process.env.POSTGRES_HOST || 'localhost',
   database: process.env.POSTGRES_DB || 'diplomadb',
   password: process.env.POSTGRES_PASSWORD || 'password',
-  port: parseInt(process.env.POSTGRES_PORT || '5433', 10),
+  port: parseInt(process.env.POSTGRES_PORT || '5432', 10),
 });
 
 module.exports = {

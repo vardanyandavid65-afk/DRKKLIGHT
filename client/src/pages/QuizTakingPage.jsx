@@ -1,85 +1,277 @@
-import React, { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
 
 const QuizTakingPage = () => {
+  const { t, i18n } = useTranslation();
   const { id } = useParams();
+  const navigate = useNavigate();
   const [quiz, setQuiz] = useState(null);
   const [answers, setAnswers] = useState({});
+  const [currentIndex, setCurrentIndex] = useState(0);
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [reviewMode, setReviewMode] = useState(false);
+  const advanceTimer = useRef(null);
 
   useEffect(() => {
     axios.get(`${import.meta.env.VITE_API_URL}/api/quizzes/${id}`)
-      .then(res => {
+      .then((res) => {
         setQuiz(res.data);
         setLoading(false);
       })
-      .catch(err => setLoading(false));
-  }, [id]);
+      .catch(() => setLoading(false));
+  }, [id, i18n.resolvedLanguage]);
 
-  const handleOptionChange = (questionId, optionIndex) => {
-    setAnswers({ ...answers, [questionId]: optionIndex });
-  };
+  useEffect(() => () => {
+    if (advanceTimer.current) clearTimeout(advanceTimer.current);
+  }, []);
 
-  const handleSubmit = async () => {
+  const total = quiz?.questions?.length || 0;
+  const currentQuestion = quiz?.questions?.[currentIndex];
+  const isLast = currentIndex === total - 1;
+  const currentAnswer = currentQuestion ? answers[currentQuestion.id] : undefined;
+
+  const goNext = useCallback(() => {
+    setCurrentIndex((i) => Math.min(i + 1, total - 1));
+  }, [total]);
+
+  const goPrev = useCallback(() => {
+    setCurrentIndex((i) => Math.max(i - 1, 0));
+  }, []);
+
+  const handleSubmit = useCallback(async (finalAnswers) => {
+    setSubmitting(true);
     try {
-      const res = await axios.post(`${import.meta.env.VITE_API_URL}/api/quizzes/${id}/submit`, { answers });
+      const res = await axios.post(
+        `${import.meta.env.VITE_API_URL}/api/quizzes/${id}/submit`,
+        { answers: finalAnswers || answers }
+      );
       setResult(res.data);
     } catch (error) {
       console.error(error);
-      toast.error('Failed to submit quiz');
+      toast.error(t('failed_to_submit_quiz'));
+    } finally {
+      setSubmitting(false);
+    }
+  }, [id, answers, t]);
+
+  const handleOptionChange = (questionId, optionIndex) => {
+    const updated = { ...answers, [questionId]: optionIndex };
+    setAnswers(updated);
+
+    if (advanceTimer.current) clearTimeout(advanceTimer.current);
+    advanceTimer.current = setTimeout(() => {
+      if (currentIndex < total - 1) {
+        setCurrentIndex((i) => i + 1);
+      } else {
+        handleSubmit(updated);
+      }
+    }, 320);
+  };
+
+  const handleExit = () => {
+    if (window.confirm(t('quiz_exit_confirm'))) {
+      navigate('/quizzes');
     }
   };
 
-  if (loading) return <div>Loading...</div>;
-  if (!quiz) return <div>Quiz not found</div>;
+  // Keyboard shortcuts
+  useEffect(() => {
+    if (result || !currentQuestion) return;
+    const onKey = (e) => {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (isLast) handleSubmit(); else goNext();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        goPrev();
+      } else if (/^[1-9]$/.test(e.key)) {
+        const idx = parseInt(e.key, 10) - 1;
+        if (idx < currentQuestion.options.length) {
+          handleOptionChange(currentQuestion.id, idx);
+        }
+      } else if (e.key === 'Escape') {
+        handleExit();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentQuestion, isLast, result, currentIndex]);
 
-  if (result) {
+  if (loading) {
     return (
-      <div className="card text-center" style={{ maxWidth: '600px', margin: '0 auto' }}>
-        <h2 className="mb-4">Quiz Results</h2>
-        <div style={{ fontSize: '3rem', fontWeight: '800', margin: '2rem 0', color: result.score === result.total ? 'var(--primary-color)' : 'var(--text-color)' }}>
-          {result.score} / {result.total}
-        </div>
-        <p className="text-sec" style={{ fontSize: '1.2rem', marginBottom: '2rem' }}>
-            {result.score === result.total ? 'Perfect score! Great job!' : 'Good effort! Keep practicing.'}
-        </p>
-        <Link to="/quizzes" className="btn btn-primary" style={{ padding: '0.75rem 2rem' }}>Back to Quizzes</Link>
+      <div className="quiz-fullscreen quiz-center">
+        <div className="quiz-spinner" />
+      </div>
+    );
+  }
+  if (!quiz) {
+    return (
+      <div className="quiz-fullscreen quiz-center">
+        <div>{t('quiz_not_found')}</div>
       </div>
     );
   }
 
-  return (
-    <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-      <h2 className="mb-4">{quiz.title}</h2>
-      <p className="text-sec" style={{ marginBottom: '2rem', fontSize: '1.1rem' }}>{quiz.description}</p>
-      
-      {quiz.questions.map((q, index) => (
-        <div key={q.id} className="card mb-4">
-          <h4 style={{ marginBottom: '1rem' }}>{index + 1}. {q.text}</h4>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-            {q.options.map((option, optIdx) => (
-              <label key={optIdx} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', padding: '0.5rem', borderRadius: 'var(--radius)', backgroundColor: answers[q.id] === optIdx ? 'var(--bg-secondary)' : 'transparent', transition: 'background-color 0.2s' }}>
-                <input
-                  type="radio"
-                  name={`q-${q.id}`}
-                  value={optIdx}
-                  checked={answers[q.id] === optIdx}
-                  onChange={() => handleOptionChange(q.id, optIdx)}
-                  style={{ marginRight: '1rem', accentColor: 'var(--primary-color)' }}
-                />
-                {option}
-              </label>
-            ))}
+  // Results view
+  if (result) {
+    const pct = Math.round((result.score / result.total) * 100);
+    const perfect = result.score === result.total;
+
+    if (reviewMode) {
+      return (
+        <div className="quiz-fullscreen">
+          <div className="quiz-topbar">
+            <button className="quiz-icon-btn" onClick={() => setReviewMode(false)} aria-label={t('back_aria')}>←</button>
+            <div className="quiz-topbar-title">{t('review_answers')}</div>
+            <div style={{ width: 40 }} />
+          </div>
+          <div className="quiz-review-body">
+            {quiz.questions.map((q, idx) => {
+              const picked = answers[q.id];
+              const resultEntry = result.results?.find((r) => r.questionId === q.id);
+              const correct = resultEntry?.correctAnswer;
+              return (
+                <div key={q.id} className="quiz-review-card">
+                  <div className="quiz-review-num">{t('question')} {idx + 1}</div>
+                  <div className="quiz-review-q">{q.text}</div>
+                  <div className="quiz-review-options">
+                    {q.options.map((opt, i) => {
+                      const isPicked = picked === i;
+                      const isCorrect = correct !== undefined && correct === i;
+                      const cls = [
+                        'choice-card',
+                        'choice-card--static',
+                        isCorrect ? 'choice-card--correct' : '',
+                        isPicked && !isCorrect ? 'choice-card--wrong' : '',
+                      ].join(' ');
+                      return (
+                        <div key={i} className={cls}>
+                          <div className="choice-card__label">{opt}</div>
+                          <div className="choice-card__radio">
+                            {isCorrect ? '✓' : isPicked ? '✕' : ''}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
-      ))}
+      );
+    }
 
-      <button className="btn btn-primary" onClick={handleSubmit} style={{ marginTop: '1rem', padding: '0.75rem 2rem' }}>
-        Submit Quiz
-      </button>
+    return (
+      <div className="quiz-fullscreen quiz-center">
+        <div className="quiz-result">
+          <div className={`quiz-result-ring ${perfect ? 'quiz-result-ring--perfect' : ''}`}>
+            <svg viewBox="0 0 120 120" width="200" height="200">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="var(--border-color)" strokeWidth="8" />
+              <circle
+                cx="60"
+                cy="60"
+                r="52"
+                fill="none"
+                stroke="var(--primary-color)"
+                strokeWidth="8"
+                strokeLinecap="round"
+                strokeDasharray={`${(pct / 100) * 326.7} 326.7`}
+                transform="rotate(-90 60 60)"
+                style={{ transition: 'stroke-dasharray 1s cubic-bezier(0.16, 1, 0.3, 1)' }}
+              />
+            </svg>
+            <div className="quiz-result-score">
+              <div className="quiz-result-num">{result.score}<span>/{result.total}</span></div>
+              <div className="quiz-result-pct">{pct}%</div>
+            </div>
+          </div>
+          <h2 className="quiz-result-title">{perfect ? t('perfect_score') : t('good_effort')}</h2>
+          <div className="quiz-result-actions">
+            <button className="btn btn-outline" onClick={() => setReviewMode(true)}>{t('review_answers')}</button>
+            <button className="btn btn-primary" onClick={() => navigate('/quizzes')}>{t('back_to_quizzes')}</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Quiz taking view
+  const answeredCount = Object.keys(answers).length;
+  const progress = total > 0 ? ((currentIndex + 1) / total) * 100 : 0;
+
+  return (
+    <div className="quiz-fullscreen">
+      {/* Top bar */}
+      <div className="quiz-topbar">
+        <button className="quiz-icon-btn" onClick={handleExit} aria-label={t('exit_aria')}>✕</button>
+        <div className="quiz-progress">
+          <div className="quiz-progress-bar" style={{ width: `${progress}%` }} />
+        </div>
+        <div className="quiz-counter">{currentIndex + 1} / {total}</div>
+      </div>
+
+      {/* Question area */}
+      <div className="quiz-body">
+        <div className="quiz-question-wrap" key={currentIndex}>
+          <div className="quiz-question-label">{t('question')} {currentIndex + 1}</div>
+          <h1 className="quiz-question-text">{currentQuestion.text}</h1>
+          <div className="quiz-choices">
+            {currentQuestion.options.map((option, optIdx) => {
+              const selected = currentAnswer === optIdx;
+              return (
+                <button
+                  key={optIdx}
+                  type="button"
+                  className={`choice-card ${selected ? 'choice-card--selected' : ''}`}
+                  onClick={() => handleOptionChange(currentQuestion.id, optIdx)}
+                  style={{ animationDelay: `${80 + optIdx * 50}ms` }}
+                >
+                  <div className="choice-card__label">
+                    <span className="choice-card__key">{optIdx + 1}</span>
+                    {option}
+                  </div>
+                  <div className="choice-card__radio">
+                    <div className="choice-card__radio-dot" />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom nav */}
+      <div className="quiz-bottombar">
+        <button
+          className="btn btn-outline"
+          onClick={goPrev}
+          disabled={currentIndex === 0}
+          style={{ opacity: currentIndex === 0 ? 0.4 : 1 }}
+        >
+          ← {t('previous')}
+        </button>
+        <div className="quiz-bottombar-hint">{answeredCount} / {total} {t('answered')}</div>
+        {isLast ? (
+          <button
+            className="btn btn-primary"
+            onClick={() => handleSubmit()}
+            disabled={submitting}
+          >
+            {submitting ? '...' : `${t('submit_quiz')} ✓`}
+          </button>
+        ) : (
+          <button className="btn btn-primary" onClick={goNext}>
+            {t('next')} →
+          </button>
+        )}
+      </div>
     </div>
   );
 };

@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, useLocation, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { Toaster, toast } from 'react-hot-toast';
+import { Toaster } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 
 const Layout = () => {
@@ -10,6 +10,8 @@ const Layout = () => {
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const { t, i18n } = useTranslation();
+  const currentLanguage = i18n.resolvedLanguage || i18n.language || 'en';
+  const isEnglish = currentLanguage.startsWith('en');
 
   const navItems = [
     { path: '/', label: t('home'), icon: '🏠' },
@@ -17,6 +19,7 @@ const Layout = () => {
     { path: '/challenges', label: t('challenges'), icon: '🎯' },
     { path: '/quizzes', label: t('quizzes'), icon: '📝' },
     { path: '/playground', label: t('playground'), icon: '💻' },
+    { path: '/ai-chat', label: t('ai_chat'), icon: '🤖' },
   ];
 
   return (
@@ -33,11 +36,14 @@ const Layout = () => {
         position: 'sticky',
         top: 0,
         height: '100vh',
+        maxHeight: '100vh',
+        overflow: 'hidden',
+        flexShrink: 0,
         boxShadow: '2px 0 10px rgba(0,0,0,0.05)'
       }}>
         <div style={{ marginBottom: '3rem' }}>
             <Link to="/" style={{ textDecoration: 'none' }}>
-                <h2 className="gradient-text" style={{ fontSize: '1.8rem', margin: 0, fontWeight: 800 }}>DiplomaPlat</h2>
+                <h2 className="gradient-text" style={{ fontSize: '1.8rem', margin: 0, fontWeight: 800 }}>{t('brand_name')}</h2>
             </Link>
         </div>
 
@@ -66,29 +72,100 @@ const Layout = () => {
         </nav>
         
         {/* Progress Widget */}
-        <div style={{ marginBottom: '2rem', padding: '1.25rem', backgroundColor: 'var(--bg-primary)', borderRadius: '16px', border: '1px solid var(--border-color)' }}>
-            <h4 style={{ margin: '0 0 0.8rem 0', fontSize: '0.85rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{t('progress')}</h4>
-            {user ? (
+        <div style={{
+            marginBottom: '2rem',
+            padding: '1.1rem',
+            background: 'linear-gradient(135deg, rgba(99,102,241,0.10), rgba(141,92,246,0.10), rgba(236,72,153,0.08))',
+            borderRadius: '16px',
+            border: '1px solid var(--border-color)',
+            position: 'relative',
+            overflow: 'hidden'
+        }}>
+            <div aria-hidden style={{
+                position: 'absolute', top: '-30px', right: '-30px',
+                width: '90px', height: '90px', borderRadius: '50%',
+                background: 'radial-gradient(circle, rgba(141,92,246,0.18), transparent 70%)',
+                pointerEvents: 'none'
+            }} />
+            {user ? (() => {
+                const level = user.level || 1;
+                const needed = level * 100;
+                const xp = user.xp || 0;
+                const pct = Math.min((xp / needed) * 100, 100);
+                return (
                 <>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', fontSize: '0.9rem', fontWeight: 600 }}>
-                    <span>{t('level')} {user.level || 1}</span>
-                    <span>{user.xp || 0} / {(user.level || 1) * 100} {t('xp')}</span>
-                </div>
-                <div style={{ height: '8px', backgroundColor: 'var(--bg-secondary)', borderRadius: '4px', overflow: 'hidden' }}>
-                    <div style={{ width: `${Math.min(((user.xp || 0) / ((user.level || 1) * 100)) * 100, 100)}%`, height: '100%', backgroundColor: 'var(--primary-color)', borderRadius: '4px', transition: 'width 0.3s ease' }}></div>
-                </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', marginBottom: '0.9rem', minWidth: 0 }}>
+                        <div style={{
+                            width: '40px', height: '40px', borderRadius: '12px',
+                            background: 'linear-gradient(135deg, var(--primary-color), #8d5cf6)',
+                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                            color: 'white', fontWeight: 800, fontSize: '1.1rem',
+                            boxShadow: '0 4px 14px rgba(99,102,241,0.35)',
+                            flexShrink: 0
+                        }}>
+                            {level}
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
+                            <span style={{
+                                fontSize: '0.65rem', color: 'var(--text-secondary)',
+                                textTransform: 'uppercase', letterSpacing: '0.5px',
+                                fontWeight: 600, lineHeight: 1.2,
+                                whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
+                            }}>{t('progress')}</span>
+                            <span style={{
+                                fontSize: '0.9rem', fontWeight: 700, lineHeight: 1.3,
+                                whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
+                            }}>{t('level')} {level}</span>
+                        </div>
+                    </div>
+                    <div style={{
+                        height: '10px',
+                        backgroundColor: 'var(--bg-secondary)',
+                        borderRadius: '6px',
+                        overflow: 'hidden',
+                        position: 'relative',
+                        border: '1px solid var(--border-color)'
+                    }}>
+                        <div style={{
+                            width: `${pct}%`,
+                            height: '100%',
+                            background: 'linear-gradient(90deg, var(--primary-color), #8d5cf6, #ec4899)',
+                            backgroundSize: '200% 100%',
+                            borderRadius: '6px',
+                            transition: 'width 0.6s ease',
+                            boxShadow: '0 0 10px rgba(141,92,246,0.5)',
+                            animation: 'progressShine 3s ease-in-out infinite'
+                        }} />
+                    </div>
+                    <div style={{
+                        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                        marginTop: '0.6rem', gap: '0.5rem', flexWrap: 'wrap'
+                    }}>
+                        <span style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', fontWeight: 600, whiteSpace: 'nowrap' }}>
+                            {xp} / {needed} {t('xp')}
+                        </span>
+                        <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--primary-color)', whiteSpace: 'nowrap' }}>
+                            {Math.round(pct)}%
+                        </span>
+                    </div>
                 </>
-            ) : (
-                <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', textAlign: 'center' }}>Login to track progress</div>
+                );
+            })() : (
+                <div style={{ textAlign: 'center', padding: '0.3rem 0' }}>
+                    <div style={{ fontSize: '1.6rem', marginBottom: '0.3rem' }}>🎯</div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.4, wordBreak: 'break-word' }}>
+                        {t('login_to_track_progress')}
+                    </div>
+                </div>
             )}
         </div>
 
         <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 0.5rem' }}>
-                <span style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-secondary)' }}>Settings</span>
+                <span style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-secondary)' }}>{t('settings')}</span>
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
                     <button 
-                        onClick={() => i18n.changeLanguage(i18n.language === 'en' ? 'hy' : 'en')} 
+                        onClick={() => i18n.changeLanguage(isEnglish ? 'hy' : 'en')} 
                         style={{ 
                             background: 'transparent', 
                             border: '1px solid var(--border-color)', 
@@ -100,7 +177,7 @@ const Layout = () => {
                             display: 'flex', alignItems: 'center', gap: '4px'
                         }}
                     >
-                        {i18n.language === 'en' ? '🇺🇸 EN' : '🇦🇲 HY'}
+                        {isEnglish ? '🇺🇸 EN' : '🇦🇲 HY'}
                     </button>
                     <button 
                         onClick={toggleTheme} 
@@ -130,7 +207,7 @@ const Layout = () => {
                             <span style={{ fontSize: '0.85rem', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{user.email.split('@')[0]}</span>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                                 <span style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>{t('student')}</span>
-                                {user.streak_days > 0 && <span style={{ fontSize: '0.7rem', color: '#f59e0b' }} title="Current Streak">🔥 {user.streak_days}</span>}
+                                {user.streak_days > 0 && <span style={{ fontSize: '0.7rem', color: '#f59e0b' }} title={t('current_streak')}>🔥 {user.streak_days}</span>}
                             </div>
                         </div>
                     </div>
