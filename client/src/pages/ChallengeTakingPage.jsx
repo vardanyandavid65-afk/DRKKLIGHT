@@ -5,6 +5,8 @@ import Editor from '@monaco-editor/react';
 import { useAuth } from '../context/AuthContext';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 const ChallengeTakingPage = () => {
   const { t, i18n } = useTranslation();
@@ -64,7 +66,11 @@ const ChallengeTakingPage = () => {
         </button>
       </div>
 
-      <p style={{ color: 'var(--text-secondary)' }}>{challenge.description}</p>
+      <div className="markdown-body" style={{ color: 'var(--text-secondary)' }}>
+        <ReactMarkdown remarkPlugins={[remarkGfm]}>
+          {challenge.description}
+        </ReactMarkdown>
+      </div>
 
       <div style={{ display: 'flex', gap: '1rem', flex: 1, minHeight: 0 }}>
         <div style={{ flex: 1, border: '1px solid var(--border-color)', borderRadius: '12px', overflow: 'hidden' }}>

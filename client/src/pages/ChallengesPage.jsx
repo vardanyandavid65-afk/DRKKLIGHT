@@ -41,7 +41,9 @@ const ChallengesPage = () => {
               <span style={{ fontSize: '0.9rem', color: 'var(--primary-color)', fontWeight: 600 }}>+{c.xp_reward} {t('xp')}</span>
             </div>
             <h3 style={{ margin: 0 }}>{c.title}</h3>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', flex: 1 }}>{c.description}</p>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', flex: 1 }}>
+              {(c.description || '').split('\n\n')[0].replace(/`/g, '')}
+            </p>
             {c.completed && (
               <div style={{ color: '#22c55e', fontWeight: 600, fontSize: '0.9rem' }}>
                 {t('challenge_completed')}

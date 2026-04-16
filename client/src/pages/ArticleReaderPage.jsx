@@ -4,6 +4,10 @@ import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import rehypeHighlight from 'rehype-highlight';
+import 'highlight.js/styles/github-dark.css';
 
 const ArticleReaderPage = () => {
   const { t, i18n } = useTranslation();
@@ -113,8 +117,13 @@ const ArticleReaderPage = () => {
             {liked ? t('liked') : t('like')} <span>{article.likes}</span>
           </button>
         </div>
-        <div style={{ lineHeight: '1.8', whiteSpace: 'pre-wrap', fontSize: '1.1rem' }}>
-          {article.content}
+        <div className="markdown-body" style={{ lineHeight: '1.8', fontSize: '1.1rem' }}>
+          <ReactMarkdown
+            remarkPlugins={[remarkGfm]}
+            rehypePlugins={[rehypeHighlight]}
+          >
+            {article.content}
+          </ReactMarkdown>
         </div>
       </article>
     </div>
