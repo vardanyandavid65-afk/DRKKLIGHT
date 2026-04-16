@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
+import { Check, X, ArrowLeft, ArrowRight } from 'lucide-react';
 
 const QuizTakingPage = () => {
   const { t, i18n } = useTranslation();
@@ -127,7 +128,9 @@ const QuizTakingPage = () => {
       return (
         <div className="quiz-fullscreen">
           <div className="quiz-topbar">
-            <button className="quiz-icon-btn" onClick={() => setReviewMode(false)} aria-label={t('back_aria')}>←</button>
+            <button className="quiz-icon-btn" onClick={() => setReviewMode(false)} aria-label={t('back_aria')}>
+              <ArrowLeft size={18} strokeWidth={2.2} aria-hidden />
+            </button>
             <div className="quiz-topbar-title">{t('review_answers')}</div>
             <div style={{ width: 40 }} />
           </div>
@@ -154,7 +157,7 @@ const QuizTakingPage = () => {
                         <div key={i} className={cls}>
                           <div className="choice-card__label">{opt}</div>
                           <div className="choice-card__radio">
-                            {isCorrect ? '✓' : isPicked ? '✕' : ''}
+                            {isCorrect ? <Check size={16} strokeWidth={3} aria-hidden /> : isPicked ? <X size={16} strokeWidth={3} aria-hidden /> : null}
                           </div>
                         </div>
                       );
@@ -210,7 +213,9 @@ const QuizTakingPage = () => {
     <div className="quiz-fullscreen">
       {/* Top bar */}
       <div className="quiz-topbar">
-        <button className="quiz-icon-btn" onClick={handleExit} aria-label={t('exit_aria')}>✕</button>
+        <button className="quiz-icon-btn" onClick={handleExit} aria-label={t('exit_aria')}>
+          <X size={18} strokeWidth={2.2} aria-hidden />
+        </button>
         <div className="quiz-progress">
           <div className="quiz-progress-bar" style={{ width: `${progress}%` }} />
         </div>
@@ -253,9 +258,9 @@ const QuizTakingPage = () => {
           className="btn btn-outline"
           onClick={goPrev}
           disabled={currentIndex === 0}
-          style={{ opacity: currentIndex === 0 ? 0.4 : 1 }}
+          style={{ opacity: currentIndex === 0 ? 0.4 : 1, display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
         >
-          ← {t('previous')}
+          <ArrowLeft size={16} strokeWidth={2.2} aria-hidden /> {t('previous')}
         </button>
         <div className="quiz-bottombar-hint">{answeredCount} / {total} {t('answered')}</div>
         {isLast ? (
@@ -263,12 +268,17 @@ const QuizTakingPage = () => {
             className="btn btn-primary"
             onClick={() => handleSubmit()}
             disabled={submitting}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
           >
-            {submitting ? '...' : `${t('submit_quiz')} ✓`}
+            {submitting ? '...' : (
+              <>
+                {t('submit_quiz')} <Check size={16} strokeWidth={2.6} aria-hidden />
+              </>
+            )}
           </button>
         ) : (
-          <button className="btn btn-primary" onClick={goNext}>
-            {t('next')} →
+          <button className="btn btn-primary" onClick={goNext} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+            {t('next')} <ArrowRight size={16} strokeWidth={2.2} aria-hidden />
           </button>
         )}
       </div>

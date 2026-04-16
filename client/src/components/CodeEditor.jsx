@@ -1,7 +1,11 @@
 import React from 'react';
 import Editor from '@monaco-editor/react';
+import { useTheme } from '../context/ThemeContext';
+import { defineMonacoThemes } from '../utils/monacoThemes';
 
 const CodeEditor = ({ language, code, onChange }) => {
+  const { theme } = useTheme();
+
   const handleEditorChange = (value) => {
     onChange(value);
   };
@@ -13,7 +17,8 @@ const CodeEditor = ({ language, code, onChange }) => {
         defaultLanguage="javascript"
         language={language}
         value={code}
-        theme="vs-dark"
+        theme={theme === 'dark' ? 'app-dark' : 'app-light'}
+        beforeMount={defineMonacoThemes}
         onChange={handleEditorChange}
         options={{
           minimap: { enabled: false },

@@ -15,6 +15,7 @@ import AiChatPage from './pages/AiChatPage';
 function App() {
   return (
     <Routes>
+      <Route path="/login" element={<LoginPage />} />
       <Route path="/" element={<Layout />}>
         <Route index element={<HomePage />} />
         <Route path="playground" element={<PlaygroundPage />} />
@@ -25,7 +26,6 @@ function App() {
         <Route path="articles" element={<ArticlesPage />} />
         <Route path="articles/:id" element={<ArticleReaderPage />} />
         <Route path="ai-chat" element={<AiChatPage />} />
-        <Route path="login" element={<LoginPage />} />
       </Route>
     </Routes>
   );

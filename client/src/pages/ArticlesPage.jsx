@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from 'react-i18next';
+import { Heart, Play, Clock, Eye, ChevronRight } from 'lucide-react';
+import ViewToggle, { useViewMode } from '../components/ViewToggle';
 
 const CATEGORY_ALL = 'all';
 
@@ -29,6 +31,7 @@ const ArticlesPage = () => {
   const [videoOnly, setVideoOnly] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(CATEGORY_ALL);
   const [categories, setCategories] = useState([]);
+  const [viewMode, setViewMode] = useViewMode('articles');
 
   useEffect(() => {
     axios
@@ -60,15 +63,15 @@ const ArticlesPage = () => {
     return <div className="text-center text-sec" style={{ marginTop: '4rem' }}>{t('loading_articles')}</div>;
   }
 
-  const toggleStyle = (active) => ({
+  const toggleStyle = (active, accent = 'var(--primary-color)') => ({
     display: 'inline-flex',
     alignItems: 'center',
     gap: '0.4rem',
     padding: '0.5rem 0.9rem',
     borderRadius: '999px',
-    border: `1px solid ${active ? 'var(--primary-color)' : 'var(--border-color)'}`,
-    backgroundColor: active ? 'color-mix(in srgb, var(--primary-color) 10%, transparent)' : 'transparent',
-    color: active ? 'var(--primary-color)' : 'var(--text-color)',
+    border: `1px solid ${active ? accent : 'var(--border-color)'}`,
+    backgroundColor: active ? `color-mix(in srgb, ${accent} 10%, transparent)` : 'transparent',
+    color: active ? accent : 'var(--text-color)',
     fontSize: '0.85rem',
     fontWeight: 500,
     cursor: 'pointer',
@@ -124,14 +127,15 @@ const ArticlesPage = () => {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <button type="button" style={toggleStyle(favoritesOnly)} onClick={() => setFavoritesOnly((v) => !v)}>
-            <span>{favoritesOnly ? '♥' : '♡'}</span>
+          <button type="button" style={toggleStyle(favoritesOnly, '#ec4899')} onClick={() => setFavoritesOnly((v) => !v)}>
+            <Heart size={14} strokeWidth={2.2} fill={favoritesOnly ? 'currentColor' : 'none'} aria-hidden />
             {t('favorites')}
           </button>
           <button type="button" style={toggleStyle(videoOnly)} onClick={() => setVideoOnly((v) => !v)}>
-            <span>▶</span>
+            <Play size={14} strokeWidth={2.2} fill="currentColor" aria-hidden />
             {t('with_video')}
           </button>
+          <ViewToggle mode={viewMode} onChange={setViewMode} />
         </div>
       </div>
 
@@ -148,7 +152,7 @@ const ArticlesPage = () => {
         >
           {t('no_articles_found')}
         </div>
-      ) : (
+      ) : viewMode === 'grid' ? (
         <div
           style={{
             display: 'grid',
@@ -205,7 +209,7 @@ const ArticlesPage = () => {
                       backdropFilter: 'blur(4px)',
                     }}
                   >
-                    ▶ {t('video')}
+                    <Play size={11} strokeWidth={2.2} fill="currentColor" aria-hidden /> {t('video')}
                   </span>
                 )}
 
@@ -267,11 +271,101 @@ const ArticlesPage = () => {
                       borderTop: '1px solid var(--border-color)',
                     }}
                   >
-                    <span>⏱ {article.time_to_read || 1} {t('min_read')}</span>
-                    <span>👁 {article.views || 0}</span>
-                    <span>♥ {article.likes || 0}</span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                      <Clock size={13} strokeWidth={2} aria-hidden /> {article.time_to_read || 1} {t('min_read')}
+                    </span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                      <Eye size={13} strokeWidth={2} aria-hidden /> {article.views || 0}
+                    </span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                      <Heart size={13} strokeWidth={2} fill="currentColor" aria-hidden /> {article.likes || 0}
+                    </span>
                   </div>
                 </div>
+              </Link>
+            );
+          })}
+        </div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+          {visibleArticles.map((article) => {
+            const accent = accentFor(article.category);
+            const showVideo = hasVideo(article);
+            return (
+              <Link
+                key={article.id}
+                to={`/articles/${article.id}`}
+                style={{
+                  textDecoration: 'none',
+                  color: 'inherit',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '1rem',
+                  padding: '0.85rem 1rem',
+                  backgroundColor: 'var(--card-bg)',
+                  border: '1px solid var(--border-color)',
+                  borderRadius: '16px',
+                  transition: 'border-color 0.18s ease, background-color 0.18s ease',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = 'color-mix(in srgb, var(--text-color) 18%, transparent)';
+                  e.currentTarget.style.backgroundColor = 'color-mix(in srgb, var(--text-color) 3%, var(--card-bg))';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = 'var(--border-color)';
+                  e.currentTarget.style.backgroundColor = 'var(--card-bg)';
+                }}
+              >
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    width: '36px',
+                    height: '36px',
+                    borderRadius: '10px',
+                    backgroundColor: `${accent}1f`,
+                    color: accent,
+                    flexShrink: 0,
+                    position: 'relative',
+                  }}
+                >
+                  {showVideo ? <Play size={16} strokeWidth={2.2} fill="currentColor" aria-hidden /> : <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: 'currentColor' }} />}
+                </span>
+                <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
+                  <span style={{ fontSize: '0.98rem', fontWeight: 600, letterSpacing: '-0.01em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {article.title}
+                  </span>
+                  <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {article.description || ((article.content ? article.content.substring(0, 120) : '') + '...')}
+                  </span>
+                </div>
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.35rem',
+                    fontSize: '0.72rem',
+                    fontWeight: 600,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em',
+                    color: accent,
+                    flexShrink: 0,
+                  }}
+                >
+                  <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: accent }} />
+                  {article.category}
+                </span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.78rem', color: 'var(--text-secondary)', flexShrink: 0 }}>
+                  <Clock size={13} strokeWidth={2} aria-hidden /> {article.time_to_read || 1}
+                </span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.78rem', color: 'var(--text-secondary)', flexShrink: 0 }}>
+                  <Eye size={13} strokeWidth={2} aria-hidden /> {article.views || 0}
+                </span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.78rem', color: 'var(--text-secondary)', flexShrink: 0 }}>
+                  <Heart size={13} strokeWidth={2} fill="currentColor" aria-hidden /> {article.likes || 0}
+                </span>
+                <ChevronRight size={16} strokeWidth={2} aria-hidden style={{ color: 'var(--text-secondary)', flexShrink: 0 }} />
               </Link>
             );
           })}

@@ -3,13 +3,16 @@ import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import Editor from '@monaco-editor/react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { defineMonacoThemes } from '../utils/monacoThemes';
 
 const ChallengeTakingPage = () => {
   const { t, i18n } = useTranslation();
+  const { theme } = useTheme();
   const { id } = useParams();
   const { user, refreshUser } = useAuth();
   const [challenge, setChallenge] = useState(null);
@@ -73,19 +76,20 @@ const ChallengeTakingPage = () => {
       </div>
 
       <div style={{ display: 'flex', gap: '1rem', flex: 1, minHeight: 0 }}>
-        <div style={{ flex: 1, border: '1px solid var(--border-color)', borderRadius: '12px', overflow: 'hidden' }}>
+        <div style={{ flex: 1, border: '1px solid var(--border-color)', borderRadius: '12px', overflow: 'hidden', backgroundColor: 'var(--card-bg)' }}>
           <Editor
             height="100%"
             defaultLanguage="javascript"
-            theme="vs-dark"
+            theme={theme === 'dark' ? 'app-dark' : 'app-light'}
+            beforeMount={defineMonacoThemes}
             value={code}
             onChange={(val) => setCode(val)}
             options={{ minimap: { enabled: false }, fontSize: 14 }}
           />
         </div>
-        <div style={{ width: '30%', backgroundColor: '#1e1e1e', color: '#fff', padding: '1rem', borderRadius: '12px', fontFamily: 'monospace', whiteSpace: 'pre-wrap', overflowY: 'auto' }}>
-          <div style={{ borderBottom: '1px solid #333', paddingBottom: '0.5rem', marginBottom: '0.5rem', fontWeight: 'bold' }}>{t('test_output')}</div>
-          {passed && <div style={{ color: '#4ade80', marginBottom: '1rem' }}>{t('passed')}</div>}
+        <div style={{ width: '30%', backgroundColor: 'var(--card-bg)', color: 'var(--text-color)', border: '1px solid var(--border-color)', padding: '1rem', borderRadius: '12px', fontFamily: 'monospace', whiteSpace: 'pre-wrap', overflowY: 'auto' }}>
+          <div style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem', marginBottom: '0.5rem', fontWeight: 'bold' }}>{t('test_output')}</div>
+          {passed && <div style={{ color: '#10b981', marginBottom: '1rem' }}>{t('passed')}</div>}
           {output}
         </div>
       </div>

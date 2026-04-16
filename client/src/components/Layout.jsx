@@ -1,37 +1,45 @@
 import React from 'react';
-import { Link, useLocation, Outlet } from 'react-router-dom';
+import { Link, useLocation, Outlet, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
 import { Toaster } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
+import Header from './Header';
+import FloatingAiChat from './FloatingAiChat';
+import {
+  Home,
+  BookOpen,
+  Target,
+  FileText,
+  Code2,
+  Bot,
+} from 'lucide-react';
 
 const Layout = () => {
-  const { user, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
+  const { user } = useAuth();
   const location = useLocation();
-  const { t, i18n } = useTranslation();
-  const currentLanguage = i18n.resolvedLanguage || i18n.language || 'en';
-  const isEnglish = currentLanguage.startsWith('en');
+  const { t } = useTranslation();
+
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
 
   const navItems = [
-    { path: '/', label: t('home'), icon: '🏠' },
-    { path: '/articles', label: t('learn'), icon: '📚' },
-    { path: '/challenges', label: t('challenges'), icon: '🎯' },
-    { path: '/quizzes', label: t('quizzes'), icon: '📝' },
-    { path: '/playground', label: t('playground'), icon: '💻' },
-    { path: '/ai-chat', label: t('ai_chat'), icon: '🤖' },
+    { path: '/', label: t('home'), Icon: Home },
+    { path: '/articles', label: t('learn'), Icon: BookOpen },
+    { path: '/challenges', label: t('challenges'), Icon: Target },
+    { path: '/quizzes', label: t('quizzes'), Icon: FileText },
+    { path: '/playground', label: t('playground'), Icon: Code2 },
+    { path: '/ai-chat', label: t('ai_chat'), Icon: Bot },
   ];
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
+    <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
       <Toaster position="top-right" />
       {/* Sidebar */}
-      <aside style={{ 
-        width: '260px', 
-        backgroundColor: 'var(--bg-secondary)', 
-        padding: '2rem 1.5rem', 
-        display: 'flex', 
-        flexDirection: 'column', 
+      <aside style={{
+        width: '280px',
+        backgroundColor: 'var(--bg-secondary)',
+        padding: '2rem 1.5rem',
+        display: 'flex',
+        flexDirection: 'column',
         borderRight: '1px solid var(--border-color)',
         position: 'sticky',
         top: 0,
@@ -51,20 +59,22 @@ const Layout = () => {
             <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
                 {navItems.map(item => (
                     <li key={item.path} style={{ marginBottom: '0.8rem' }}>
-                        <Link to={item.path} style={{ 
-                            display: 'flex', 
-                            alignItems: 'center', 
-                            gap: '1rem', 
-                            padding: '0.8rem 1.2rem', 
+                        <Link to={item.path} style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '0.85rem',
+                            padding: '0.75rem 1rem',
                             borderRadius: '12px',
                             color: location.pathname === item.path ? 'var(--primary-color)' : 'var(--text-primary)',
                             backgroundColor: location.pathname === item.path ? 'var(--bg-primary)' : 'transparent',
                             fontWeight: location.pathname === item.path ? 600 : 500,
+                            fontSize: '0.95rem',
                             transition: 'all 0.2s ease',
-                            border: location.pathname === item.path ? '1px solid var(--border-color)' : '1px solid transparent'
+                            border: location.pathname === item.path ? '1px solid var(--border-color)' : '1px solid transparent',
+                            textDecoration: 'none'
                         }}>
-                            <span style={{ fontSize: '1.2rem' }}>{item.icon}</span>
-                            {item.label}
+                            <item.Icon size={18} strokeWidth={2} aria-hidden style={{ flexShrink: 0 }} />
+                            <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.label}</span>
                         </Link>
                     </li>
                 ))}
@@ -73,7 +83,6 @@ const Layout = () => {
         
         {/* Progress Widget */}
         <div style={{
-            marginBottom: '2rem',
             padding: '1.1rem',
             background: 'linear-gradient(135deg, rgba(99,102,241,0.10), rgba(141,92,246,0.10), rgba(236,72,153,0.08))',
             borderRadius: '16px',
@@ -152,7 +161,9 @@ const Layout = () => {
                 );
             })() : (
                 <div style={{ textAlign: 'center', padding: '0.3rem 0' }}>
-                    <div style={{ fontSize: '1.6rem', marginBottom: '0.3rem' }}>🎯</div>
+                    <div style={{ marginBottom: '0.3rem', display: 'flex', justifyContent: 'center', color: 'var(--primary-color)' }}>
+                        <Target size={26} strokeWidth={2} aria-hidden />
+                    </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.4, wordBreak: 'break-word' }}>
                         {t('login_to_track_progress')}
                     </div>
@@ -160,70 +171,18 @@ const Layout = () => {
             )}
         </div>
 
-        <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 0.5rem' }}>
-                <span style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-secondary)' }}>{t('settings')}</span>
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
-                    <button 
-                        onClick={() => i18n.changeLanguage(isEnglish ? 'hy' : 'en')} 
-                        style={{ 
-                            background: 'transparent', 
-                            border: '1px solid var(--border-color)', 
-                            borderRadius: '8px', 
-                            cursor: 'pointer', 
-                            fontSize: '0.85rem', 
-                            padding: '0.3rem 0.6rem', 
-                            color: 'var(--text-primary)',
-                            display: 'flex', alignItems: 'center', gap: '4px'
-                        }}
-                    >
-                        {isEnglish ? '🇺🇸 EN' : '🇦🇲 HY'}
-                    </button>
-                    <button 
-                        onClick={toggleTheme} 
-                        style={{ 
-                            background: 'var(--bg-primary)', 
-                            border: '1px solid var(--border-color)', 
-                            borderRadius: '8px',
-                            cursor: 'pointer', 
-                            fontSize: '1.2rem', 
-                            padding: '0.3rem',
-                            display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            width: '32px'
-                        }}
-                    >
-                        {theme === 'light' ? '🌙' : '☀️'}
-                    </button>
-                </div>
-            </div>
-
-            {user ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', padding: '0.5rem', backgroundColor: 'var(--bg-primary)', borderRadius: '12px', border: '1px solid var(--border-color)' }}>
-                        <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'linear-gradient(135deg, var(--primary-color), #8d5cf6)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 'bold' }}>
-                            {user.email[0].toUpperCase()}
-                        </div>
-                        <div style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden', flex: 1 }}>
-                            <span style={{ fontSize: '0.85rem', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{user.email.split('@')[0]}</span>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                                <span style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>{t('student')}</span>
-                                {user.streak_days > 0 && <span style={{ fontSize: '0.7rem', color: '#f59e0b' }} title={t('current_streak')}>🔥 {user.streak_days}</span>}
-                            </div>
-                        </div>
-                    </div>
-                    <Link to="/articles?filter=liked" className="btn btn-outline" style={{ textAlign: 'center', fontSize: '0.9rem', padding: '0.6rem' }}>❤️ {t('favorites')}</Link>
-                    <button onClick={logout} className="btn btn-outline" style={{ fontSize: '0.9rem', width: '100%', padding: '0.6rem', borderColor: 'var(--error-color)', color: 'var(--error-color)' }}>{t('logout')}</button>
-                </div>
-            ) : (
-                 <Link to="/login" className="btn btn-primary" style={{ textAlign: 'center', width: '100%', padding: '0.8rem' }}>{t('login')}</Link>
-            )}
-        </div>
       </aside>
 
       {/* Main Content */}
-      <main style={{ flex: 1, padding: '3rem 4rem', maxWidth: '1400px', margin: '0 0', overflowY: 'auto' }}>
-        <Outlet />
-      </main>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+        <Header />
+        <main style={{ flex: 1, padding: '3rem 4rem', maxWidth: '1400px', width: '100%', display: 'flex', flexDirection: 'column', minHeight: 0, overflowY: 'auto' }}>
+          <Outlet />
+        </main>
+      </div>
+
+      {/* Global floating AI chat (hides itself on /ai-chat and /quizzes/:id) */}
+      <FloatingAiChat />
     </div>
   );
 };

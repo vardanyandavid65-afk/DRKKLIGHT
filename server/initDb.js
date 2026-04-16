@@ -29,7 +29,8 @@ const createTables = async () => {
       ADD COLUMN IF NOT EXISTS xp INT DEFAULT 0,
       ADD COLUMN IF NOT EXISTS level INT DEFAULT 1,
       ADD COLUMN IF NOT EXISTS streak_days INT DEFAULT 0,
-      ADD COLUMN IF NOT EXISTS last_active_date DATE DEFAULT CURRENT_DATE;
+      ADD COLUMN IF NOT EXISTS last_active_date DATE DEFAULT CURRENT_DATE,
+      ADD COLUMN IF NOT EXISTS full_name VARCHAR(255);
     `);
 
     // Quizzes Table
@@ -419,6 +420,7 @@ Forms collect user input. A minimal login form:
 > **Խորհուրդ։** Միշտ կապեք \`<label for="...">\`-ը \`<input id="...">\`-ի հետ՝ accessibility-ի համար։
 
 ## Ընդհանուր input տիպեր
+
 | Տիպ | Նպատակ |
 | --- | --- |
 | \`text\` | Մեկ տողով տեքստ |

@@ -4,11 +4,11 @@ const db = require('../db');
 
 // POST /api/auth/signup
 router.post('/signup', async (req, res) => {
-  const { email, password } = req.body;
+  const { email, password, fullName } = req.body;
   if (!email || !password) {
     return res.status(400).json({ message: req.t('email_password_required') });
   }
-  
+
   try {
     const existing = await db.query('SELECT * FROM users WHERE email = $1', [email]);
     if (existing.rowCount > 0) {
@@ -16,10 +16,10 @@ router.post('/signup', async (req, res) => {
     }
 
     const result = await db.query(
-      'INSERT INTO users (email, password) VALUES ($1, $2) RETURNING id, email',
-      [email, password]
+      'INSERT INTO users (email, password, full_name) VALUES ($1, $2, $3) RETURNING id, email, full_name',
+      [email, password, fullName ? fullName.trim() : null]
     );
-    
+
     const newUser = result.rows[0];
     res.status(201).json({ message: req.t('user_created'), user: newUser });
   } catch (err) {
