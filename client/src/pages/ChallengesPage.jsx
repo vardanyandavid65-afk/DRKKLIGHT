@@ -95,7 +95,11 @@ const ChallengesPage = () => {
             <Link
               key={c.id}
               to={`/challenges/${c.id}`}
-              style={{ ...cardBase, display: 'flex', flexDirection: 'column', padding: '1.5rem', gap: '0.85rem' }}
+              style={{
+                ...cardBase,
+                display: 'flex', flexDirection: 'column', padding: '1.5rem', gap: '0.85rem',
+                ...(c.completed ? { borderColor: '#22c55e50', backgroundColor: 'color-mix(in srgb, #22c55e 5%, var(--card-bg))' } : {})
+              }}
               onMouseEnter={hoverIn}
               onMouseLeave={hoverOut}
             >
@@ -124,7 +128,10 @@ const ChallengesPage = () => {
             <Link
               key={c.id}
               to={`/challenges/${c.id}`}
-              style={{ ...cardBase, display: 'flex', alignItems: 'center', gap: '1rem', padding: '0.85rem 1rem' }}
+              style={{
+                ...cardBase, display: 'flex', alignItems: 'center', gap: '1rem', padding: '0.85rem 1rem',
+                ...(c.completed ? { borderColor: '#22c55e50', backgroundColor: 'color-mix(in srgb, #22c55e 5%, var(--card-bg))' } : {})
+              }}
               onMouseEnter={hoverInRow}
               onMouseLeave={hoverOutRow}
             >

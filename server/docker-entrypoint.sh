@@ -1,11 +1,13 @@
 #!/bin/sh
 
-# Wait for postgres to be ready
-echo "Waiting for postgres..."
-while ! nc -z postgres 5432; do
-  sleep 0.1
-done
-echo "PostgreSQL started"
+# If using local docker-compose postgres, wait for it
+if [ -z "$DATABASE_URL" ]; then
+  echo "Waiting for postgres..."
+  while ! nc -z postgres 5432; do
+    sleep 0.1
+  done
+  echo "PostgreSQL started"
+fi
 
 # Run database initialization
 echo "Initializing database..."

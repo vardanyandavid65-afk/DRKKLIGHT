@@ -4,11 +4,14 @@ import axios from 'axios';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { Check, X, ArrowLeft, ArrowRight } from 'lucide-react';
+import confetti from 'canvas-confetti';
+import { useAuth } from '../context/AuthContext';
 
 const QuizTakingPage = () => {
   const { t, i18n } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [quiz, setQuiz] = useState(null);
   const [answers, setAnswers] = useState({});
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -49,9 +52,15 @@ const QuizTakingPage = () => {
     try {
       const res = await axios.post(
         `${import.meta.env.VITE_API_URL}/api/quizzes/${id}/submit`,
-        { answers: finalAnswers || answers }
+        { answers: finalAnswers || answers, userId: user?.id }
       );
       setResult(res.data);
+      // Confetti on completion
+      confetti({ particleCount: 120, spread: 70, origin: { y: 0.4 } });
+      if (res.data.score === res.data.total) {
+        setTimeout(() => confetti({ particleCount: 100, spread: 100, origin: { y: 0.3, x: 0.2 } }), 250);
+        setTimeout(() => confetti({ particleCount: 100, spread: 100, origin: { y: 0.3, x: 0.8 } }), 500);
+      }
     } catch (error) {
       console.error(error);
       toast.error(t('failed_to_submit_quiz'));

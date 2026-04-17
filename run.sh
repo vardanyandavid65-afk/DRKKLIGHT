@@ -1,17 +1,15 @@
 #!/usr/bin/env bash
 # Run the whole DiplomaPlat stack locally:
-#   1. Start Postgres (pgvector) + Piston via docker compose
+#   1. Start Postgres (pgvector) via docker compose
 #   2. Wait until Postgres is ready
 #   3. Init DB tables (idempotent)
-#   4. Install Piston language runtimes (idempotent)
-#   5. Embed articles for RAG (optional, skipped if --skip-embed)
-#   6. Start server + client (concurrently)
+#   4. Embed articles for RAG (optional, skipped if --skip-embed)
+#   5. Start server + client (concurrently)
 #
 # Usage:
 #   ./run.sh                 # full run
 #   ./run.sh --skip-embed    # skip article embedding step
 #   ./run.sh --skip-init     # skip DB init
-#   ./run.sh --skip-piston   # skip Piston runtime install
 
 set -e
 
@@ -19,18 +17,16 @@ cd "$(dirname "$0")"
 
 SKIP_INIT=false
 SKIP_EMBED=false
-SKIP_PISTON=false
 for arg in "$@"; do
   case "$arg" in
     --skip-init)   SKIP_INIT=true ;;
     --skip-embed)  SKIP_EMBED=true ;;
-    --skip-piston) SKIP_PISTON=true ;;
   esac
 done
 
-# 1. Postgres + Piston
-echo "▶ Starting Postgres (pgvector) + Piston..."
-docker compose up -d postgres piston
+# 1. Postgres
+echo "▶ Starting Postgres (pgvector)..."
+docker compose up -d postgres
 
 # 2. Wait for Postgres to be ready
 echo "▶ Waiting for Postgres to accept connections..."
@@ -52,14 +48,7 @@ if [ "$SKIP_INIT" = false ]; then
   (cd server && node initDb.js)
 fi
 
-# 4. Install Piston language runtimes (idempotent — skips if already installed)
-if [ "$SKIP_PISTON" = false ]; then
-  echo "▶ Installing Piston language runtimes..."
-  PISTON_HOST=http://localhost:2000 ./server/scripts/install-piston-runtimes.sh \
-    || echo "  ! Piston runtime install step failed, continuing anyway"
-fi
-
-# 5. Embed articles for RAG
+# 4. Embed articles for RAG
 if [ "$SKIP_EMBED" = false ]; then
   if [ -f server/.env ] && grep -q "^OPENAI_API_KEY=sk-" server/.env; then
     echo "▶ Embedding articles (RAG)..."
@@ -69,6 +58,6 @@ if [ "$SKIP_EMBED" = false ]; then
   fi
 fi
 
-# 6. Start server + client
+# 5. Start server + client
 echo "▶ Starting server + client..."
 exec npm run dev

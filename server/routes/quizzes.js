@@ -30,15 +30,22 @@ const getLocalizedQuestions = (quiz, lang) => {
 router.get('/', async (req, res) => {
   try {
     const lang = req.lang || 'en';
+    const userId = req.query.userId ? parseInt(req.query.userId) : null;
     const query = `
-      SELECT id,
-             language,
-             COALESCE(title_${lang}, title_en, title) AS title,
-             COALESCE(description_${lang}, description_en, description) AS description
-      FROM quizzes
-      ORDER BY id ASC
+      SELECT q.id,
+             q.language,
+             COALESCE(q.title_${lang}, q.title_en, q.title) AS title,
+             COALESCE(q.description_${lang}, q.description_en, q.description) AS description,
+             CASE WHEN $1::int IS NULL THEN NULL
+                  ELSE (SELECT qr.score FROM quiz_results qr WHERE qr.user_id = $1 AND qr.quiz_id = q.id ORDER BY qr.score DESC LIMIT 1)
+             END AS best_score,
+             CASE WHEN $1::int IS NULL THEN NULL
+                  ELSE (SELECT qr.total FROM quiz_results qr WHERE qr.user_id = $1 AND qr.quiz_id = q.id ORDER BY qr.score DESC LIMIT 1)
+             END AS best_total
+      FROM quizzes q
+      ORDER BY q.id ASC
     `;
-    const result = await db.query(query);
+    const result = await db.query(query, [userId]);
     res.json(result.rows);
   } catch (err) {
     console.error(err);
@@ -116,6 +123,15 @@ router.post('/:id/submit', async (req, res) => {
         correctAnswer: correctIndex
       });
     });
+
+    // Persist result if userId provided
+    const userId = req.body.userId ? parseInt(req.body.userId) : null;
+    if (userId) {
+      await db.query(
+        'INSERT INTO quiz_results (user_id, quiz_id, score, total) VALUES ($1, $2, $3, $4)',
+        [userId, quizId, score, questions.length]
+      );
+    }
 
     res.json({
       score,

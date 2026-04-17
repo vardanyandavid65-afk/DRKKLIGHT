@@ -8,6 +8,7 @@ import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import confetti from 'canvas-confetti';
 import { defineMonacoThemes } from '../utils/monacoThemes';
 
 const ChallengeTakingPage = () => {
@@ -44,6 +45,9 @@ const ChallengeTakingPage = () => {
       if (res.data.passed) {
         toast.success(t('challenge_passed_xp', { xp: res.data.xp_gained }));
         setPassed(true);
+        confetti({ particleCount: 150, spread: 80, origin: { y: 0.3 } });
+        setTimeout(() => confetti({ particleCount: 80, spread: 100, origin: { y: 0.4, x: 0.3 } }), 200);
+        setTimeout(() => confetti({ particleCount: 80, spread: 100, origin: { y: 0.4, x: 0.7 } }), 400);
         refreshUser();
       } else {
         toast.error(t('tests_failed_check_output'));

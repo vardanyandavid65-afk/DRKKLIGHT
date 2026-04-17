@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import {
   Star,
   Zap,
-  Gem,
+  Flame,
   ArrowRight,
   Code2,
   HelpCircle,
@@ -90,21 +90,21 @@ const HomePage = () => {
           </div>
           <div className="hub-welcome__stats">
             <div className="hub-stat">
-              <span className="hub-stat__icon" aria-hidden><Star size={20} strokeWidth={2} fill="currentColor" /></span>
+              <span className="hub-stat__icon" style={{ background: 'rgba(234, 179, 8, 0.12)', color: '#eab308' }} aria-hidden><Star size={20} strokeWidth={2} fill="currentColor" /></span>
               <div>
                 <div className="hub-stat__value">{user.level ?? 1}</div>
                 <div className="hub-stat__label">{t('level')}</div>
               </div>
             </div>
             <div className="hub-stat">
-              <span className="hub-stat__icon" aria-hidden><Zap size={20} strokeWidth={2} fill="currentColor" /></span>
+              <span className="hub-stat__icon" style={{ background: 'rgba(99, 102, 241, 0.12)', color: '#6366f1' }} aria-hidden><Zap size={20} strokeWidth={2} fill="currentColor" /></span>
               <div>
                 <div className="hub-stat__value">{user.xp ?? 0}</div>
                 <div className="hub-stat__label">{t('xp')}</div>
               </div>
             </div>
             <div className="hub-stat">
-              <span className="hub-stat__icon" aria-hidden><Gem size={20} strokeWidth={2} /></span>
+              <span className="hub-stat__icon" style={{ background: 'rgba(249, 115, 22, 0.12)', color: '#f97316' }} aria-hidden><Flame size={20} strokeWidth={2} fill="currentColor" /></span>
               <div>
                 <div className="hub-stat__value">{user.streak_days ?? 0}</div>
                 <div className="hub-stat__label">{t('current_streak')}</div>

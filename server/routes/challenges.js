@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../db');
-const axios = require('axios');
+const runCode = require('../utils/runCode');
 
 // GET /api/challenges
 router.get('/', async (req, res) => {
@@ -72,15 +72,9 @@ router.post('/:id/submit', async (req, res) => {
         // Combine logic + test
         const finalCode = code + '\n\n' + challenge.test_code;
 
-        // Execute via self-hosted Piston
-        const PISTON_URL = process.env.PISTON_URL || 'http://localhost:2000/api/v2/execute';
-        const response = await axios.post(PISTON_URL, {
-            language: challenge.language,
-            version: '*',
-            files: [{ content: finalCode }]
-        });
-
-        const output = response.data.run.stdout;
+        // Execute code locally via child_process
+        const result = await runCode(challenge.language, finalCode);
+        const output = result.stdout + (result.stderr ? '\n' + result.stderr : '');
         const isPassed = output.includes("Passed") && !output.includes("Failed");
         
         // Record Attempt

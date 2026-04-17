@@ -1,41 +1,21 @@
 const express = require('express');
-const axios = require('axios');
+const runCode = require('../utils/runCode');
 const router = express.Router();
 
 // POST /api/execute
 router.post('/', async (req, res) => {
-  const { language, sourceCode, version = "*" } = req.body;
+  const { language, sourceCode } = req.body;
 
   if (!language || !sourceCode) {
     return res.status(400).json({ message: req.t('language_and_source_required') });
   }
 
-  // Piston API URL (self-hosted)
-  const PISTON_API = process.env.PISTON_URL || 'http://localhost:2000/api/v2/execute';
-
   try {
-    // Attempt to call Piston
-    const response = await axios.post(PISTON_API, {
-      language,
-      version,
-      files: [
-        {
-          content: sourceCode
-        }
-      ]
-    });
-    res.json(response.data);
+    const result = await runCode(language, sourceCode);
+    res.json({ run: result });
   } catch (error) {
-    console.error('Piston Execution Failed:', error.message);
-
-    // Fallback Mock Response
-    res.json({
-      run: {
-        stdout: `[Mock Output] Executed ${language} code successfully.\nOutput: Hello World (simulated)`,
-        stderr: '',
-        code: 0
-      }
-    });
+    console.error('Code execution failed:', error.message);
+    res.status(500).json({ message: 'Execution failed' });
   }
 });
 

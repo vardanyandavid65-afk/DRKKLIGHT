@@ -1,13 +1,15 @@
 require('dotenv').config();
 const { Pool } = require('pg');
 
-const pool = new Pool({
-  user: process.env.POSTGRES_USER || 'admin',
-  host: process.env.POSTGRES_HOST || 'localhost',
-  database: process.env.POSTGRES_DB || 'diplomadb',
-  password: process.env.POSTGRES_PASSWORD || 'password',
-  port: parseInt(process.env.POSTGRES_PORT || '5432', 10),
-});
+const pool = process.env.DATABASE_URL
+  ? new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } })
+  : new Pool({
+      user: process.env.POSTGRES_USER || 'admin',
+      host: process.env.POSTGRES_HOST || 'localhost',
+      database: process.env.POSTGRES_DB || 'diplomadb',
+      password: process.env.POSTGRES_PASSWORD || 'password',
+      port: parseInt(process.env.POSTGRES_PORT || '5432', 10),
+    });
 
 const createTables = async () => {
   try {
@@ -97,6 +99,18 @@ const createTables = async () => {
         challenge_id INT REFERENCES challenges(id),
         code TEXT,
         passed BOOLEAN DEFAULT FALSE,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
+    // Quiz Results Table
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS quiz_results (
+        id SERIAL PRIMARY KEY,
+        user_id INT REFERENCES users(id),
+        quiz_id INT REFERENCES quizzes(id),
+        score INT NOT NULL,
+        total INT NOT NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
     `);
