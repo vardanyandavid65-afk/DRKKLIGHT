@@ -3730,6 +3730,7 @@ OOP-ն հաջողված է, երբ մոդելավորում ենք **ինքնո�
   await pool.query('DELETE FROM user_attempts');
   await pool.query('DELETE FROM article_view_logs');
   await pool.query('DELETE FROM articles');
+  await pool.query('DELETE FROM quiz_results');
   await pool.query('DELETE FROM quizzes');
 
   for (const a of articles) {

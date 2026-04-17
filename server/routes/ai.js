@@ -215,6 +215,7 @@ async function buildSystemPrompt(userId, userQuery) {
 // ---------- chat ----------
 router.post('/chat', requireAuth, async (req, res) => {
   try {
+    console.log('[AI Chat] OPENAI_API_KEY set:', !!process.env.OPENAI_API_KEY, 'length:', (process.env.OPENAI_API_KEY || '').length);
     if (!process.env.OPENAI_API_KEY) {
       return res.status(500).json({ error: 'OPENAI_API_KEY not configured' });
     }
