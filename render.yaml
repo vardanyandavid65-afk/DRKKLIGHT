@@ -5,8 +5,7 @@ services:
     plan: free
     region: oregon
     buildCommand: cd client && npm ci && VITE_API_URL= npm run build && cd ../server && npm ci
-    preDeployCommand: cd server && node initDb.js
-    startCommand: cd server && node index.js
+    startCommand: cd server && node initDb.js && node index.js
     healthCheckPath: /api/health
     envVars:
       - key: DATABASE_URL
