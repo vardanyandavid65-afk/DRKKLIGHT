@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useLocation, Outlet, Navigate } from 'react-router-dom';
+import { Link, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Toaster } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
@@ -16,10 +16,7 @@ import {
 
 const Layout = () => {
   const { user } = useAuth();
-  const location = useLocation();
   const { t } = useTranslation();
-
-  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
 
   const navItems = [
     { path: '/', label: t('home'), Icon: Home },

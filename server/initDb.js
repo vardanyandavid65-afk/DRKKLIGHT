@@ -133,7 +133,9 @@ const createTables = async () => {
       ADD COLUMN IF NOT EXISTS content_hy TEXT,
       ADD COLUMN IF NOT EXISTS category_en VARCHAR(100),
       ADD COLUMN IF NOT EXISTS category_hy VARCHAR(100),
-      ADD COLUMN IF NOT EXISTS video_id VARCHAR(32);
+      ADD COLUMN IF NOT EXISTS video_id VARCHAR(32),
+      ADD COLUMN IF NOT EXISTS is_featured BOOLEAN DEFAULT FALSE,
+      ADD COLUMN IF NOT EXISTS featured_order INT;
     `);
 
     // Add columns to challenges
@@ -254,7 +256,793 @@ const createTables = async () => {
 };
 
 const seedData = async () => {
+  const featuredArticles = [
+    {
+      title: 'Algorithms: Core Concepts and Characteristics',
+      description: 'A foundational overview of algorithms, their core properties, representations, and practical role in computing.',
+      content: `## General Characteristics of Algorithms
+
+An **algorithm** is a precise and finite sequence of actions designed to solve a specific problem. Algorithms form the foundation of programming, because every program ultimately implements a previously designed algorithm.
+
+Algorithms are used in many fields, including mathematics, computer science, economics, medicine, and more. They make it possible to automate processes and solve problems efficiently.
+
+## Main Properties of an Algorithm
+
+A good algorithm should satisfy several important requirements:
+
+* **Definiteness** - each step must be clear and unambiguous
+* **Finiteness** - the algorithm must finish after a limited number of steps
+* **Input** - it should accept initial data
+* **Output** - it should produce a result
+* **Efficiency** - it should use resources effectively
+
+## Ways to Represent Algorithms
+
+Algorithms can be represented in different forms:
+
+1. **Textual form** - describing the steps in natural language
+2. **Flowcharts** - graphical representation
+3. **Pseudocode** - a formulation close to programming language syntax
+4. **Programming language** - actual code
+
+## Types of Algorithms
+
+Algorithms can be classified by different criteria.
+
+### 1. Structural Types
+
+* **Sequential** - steps are executed one after another
+* **Conditional** - conditions are used (\`if/else\`)
+* **Iterative** - loops are used (\`for\`, \`while\`)
+
+### 2. Functional Types
+
+* **Search algorithms** - for finding elements in data
+* **Sorting algorithms** - for arranging data
+* **Graph algorithms** - for solving network-related problems
+* **Numerical algorithms** - for mathematical calculations
+
+## Examples of Algorithms
+
+### Sequential Algorithm
+
+Adding two numbers:
+
+1. Enter \`a\` and \`b\`
+2. Compute \`a + b\`
+3. Output the result
+
+### Conditional Algorithm
+
+Checking whether a number is positive or negative:
+
+1. Enter a number
+2. If the number is greater than 0, print "positive"
+3. Otherwise, print "negative"
+
+### Iterative Algorithm
+
+Summing the numbers from 1 to \`n\`:
+
+1. Enter \`n\`
+2. Set \`sum = 0\`
+3. Repeat from \`i = 1\` to \`n\`
+4. Update \`sum = sum + i\`
+5. Output \`sum\`
+
+## Algorithm Complexity
+
+The efficiency of algorithms is evaluated through **complexity**, which shows how many resources, such as time and memory, are required.
+
+**Time complexity** shows how fast the algorithm runs.  
+**Space complexity** shows how much memory it uses.
+
+Examples:
+
+* \`O(1)\` - constant time
+* \`O(n)\` - linear time
+* \`O(n^2)\` - quadratic time
+
+## The Role of Algorithms in Programming
+
+Algorithms are at the core of programming. Programming, in practice, is the implementation of algorithms using programming languages.
+
+Choosing the right algorithm helps ensure:
+
+* faster program execution
+* better resource usage
+* more stable systems
+
+## Applications of Algorithms
+
+Algorithms are used in many areas:
+
+* **Technology** - search engines, social networks, intelligent systems
+* **Medicine** - diagnostics and data analysis
+* **Finance** - risk analysis and forecasting
+* **Transport** - route optimization
+* **Artificial intelligence** - machine learning systems
+
+## Conclusion
+
+Algorithms are one of the foundations of modern programming and information technology. They provide logical and efficient ways to solve problems and support the creation of innovative systems in many domains.
+
+The correct study and application of algorithms is important for every programmer, because algorithms shape the way complex problems are solved in an effective and optimized manner.`,
+      category: 'Algorithms',
+      titleHy: 'Ալգորիթմներ․ հիմնական հասկացություններ և հատկություններ',
+      descriptionHy: 'Հիմնարար ակնարկ ալգորիթմների մասին՝ դրանց հատկությունների, ներկայացման ձևերի և կիրառական դերի շեշտադրմամբ։',
+      contentHy: `## Ալգորիթմների ընդհանուր բնութագիրը
+
+Ալգորիթմը գործողությունների հստակ և վերջավոր հաջորդականություն է, որը նախատեսված է որոշակի խնդրի լուծման համար։ Ալգորիթմները հանդիսանում են ծրագրավորման հիմքը, քանի որ յուրաքանչյուր ծրագիր իրականացնում է նախապես մշակված ալգորիթմ։
+
+Ալգորիթմները կիրառվում են տարբեր ոլորտներում՝ մաթեմատիկա, ինֆորմատիկա, տնտեսություն, բժշկություն և այլն։ Դրանք թույլ են տալիս ավտոմատացնել գործընթացները և ապահովել խնդիրների արդյունավետ լուծում։
+
+## Ալգորիթմի հիմնական հատկությունները
+
+Լավ ալգորիթմը պետք է բավարարի մի շարք կարևոր պահանջների․
+
+* **Հստակություն (Definiteness)** – յուրաքանչյուր քայլ պետք է լինի հստակ և միանշանակ
+* **Ավարտելիություն (Finiteness)** – ալգորիթմը պետք է ավարտվի սահմանափակ քայլերից հետո
+* **Մուտք (Input)** – պետք է ունենա սկզբնական տվյալներ
+* **Ելք (Output)** – պետք է ապահովի արդյունք
+* **Արդյունավետություն (Efficiency)** – պետք է օգտագործի նվազագույն ռեսուրսներ
+
+## Ալգորիթմների ներկայացման ձևերը
+
+Ալգորիթմները կարող են ներկայացվել տարբեր ձևերով՝
+
+1. **Տեքստային ձևով** – քայլերի նկարագրություն բնական լեզվով
+2. **Բլոկ-սխեմաներով (Flowchart)** – գրաֆիկական ներկայացում
+3. **Կեղծ կոդով (Pseudocode)** – ծրագրավորման լեզվին մոտ ձևակերպում
+4. **Ծրագրավորման լեզվով** – իրական կոդի տեսքով
+
+## Ալգորիթմների տեսակները
+
+Ալգորիթմները կարելի է դասակարգել տարբեր չափանիշներով։
+
+### 1. Կառուցվածքային տեսակներ
+
+* **Գծային (Sequential)** – քայլերը կատարվում են հերթականությամբ
+* **Ճյուղավորվող (Conditional)** – կիրառվում են պայմաններ (if/else)
+* **Կրկնվող (Iterative)** – կիրառվում են ցիկլեր (for, while)
+
+### 2. Ֆունկցիոնալ տեսակներ
+
+* **Որոնման ալգորիթմներ** – տվյալների մեջ տարր գտնելու համար
+* **Տեսակավորման ալգորիթմներ** – տվյալների դասակարգման համար
+* **Գրաֆների ալգորիթմներ** – ցանցային խնդիրների լուծման համար
+* **Թվային ալգորիթմներ** – մաթեմատիկական հաշվարկների համար
+
+## Ալգորիթմների օրինակներ
+
+### Գծային ալգորիթմ
+
+Երկու թվերի գումարում․
+
+1. Մուտքագրել a և b
+2. Գումարել a + b
+3. Արտածել արդյունքը
+
+### Ճյուղավորվող ալգորիթմ
+
+Թվի դրական կամ բացասական լինելը․
+
+1. Մուտքագրել թիվ
+2. Եթե թիվ > 0 → տպել "դրական"
+3. Այլապես → տպել "բացասական"
+
+### Կրկնվող ալգորիթմ
+
+1-ից n թվերի գումարը․
+
+1. Մուտքագրել n
+2. Սահմանել sum = 0
+3. Կրկնել i=1-ից n
+4. sum = sum + i
+5. Արտածել sum
+
+## Ալգորիթմների բարդությունը
+
+Ալգորիթմների արդյունավետությունը գնահատվում է դրանց **բարդությամբ (complexity)**, որը ցույց է տալիս՝ որքան ռեսուրս (ժամանակ, հիշողություն) է պահանջվում։
+
+Ժամանակային բարդություն (Time Complexity)– որքան արագ է աշխատում ալգորիթմը  
+Հիշողության բարդություն (Space Complexity) – որքան հիշողություն է օգտագործվում
+
+Օրինակ՝
+
+* O(1) – հաստատուն ժամանակ
+* O(n) – գծային ժամանակ
+* O(n²) – քառակուսային ժամանակ
+
+## Ալգորիթմների դերը ծրագրավորման մեջ
+
+Ալգորիթմները հանդիսանում են ծրագրավորման հիմքը։ Ծրագրավորումը իրականում ալգորիթմների իրականացումն է ծրագրավորման լեզուներով։
+
+Ալգորիթմների ճիշտ ընտրությունը ապահովում է՝
+
+* ծրագրի արագ աշխատանք
+* ռեսուրսների խնայողություն
+* համակարգի կայունություն
+
+## Ալգորիթմների կիրառությունը
+
+Ալգորիթմները կիրառվում են բազմաթիվ ոլորտներում․
+
+* **Տեխնոլոգիաներ** – որոնողական համակարգեր, սոցիալական ցանցեր
+* **Բժշկություն** – ախտորոշում և տվյալների վերլուծություն
+* **Ֆինանսներ** – ռիսկերի հաշվարկ և կանխատեսում
+* **Տրանսպորտ** – երթուղիների օպտիմալացում
+* **Արհեստական բանականություն** – մեքենայական ուսուցում
+
+## Եզրակացություն
+
+Ալգորիթմները հանդիսանում են ժամանակակից ծրագրավորման և տեղեկատվական տեխնոլոգիաների հիմքը։ Դրանք ապահովում են խնդիրների տրամաբանական և արդյունավետ լուծումը, ինչպես նաև նպաստում են տարբեր ոլորտներում նորարարական համակարգերի ստեղծմանը։
+
+Ալգորիթմների ճիշտ ուսումնասիրությունն ու կիրառումը կարևոր է յուրաքանչյուր ծրագրավորողի համար, քանի որ դրանք ձևավորում են մտածողության այնպիսի համակարգ, որը թույլ է տալիս լուծել բարդ խնդիրներ արդյունավետ և օպտիմալ կերպով։`,
+      categoryHy: 'Ալգորիթմներ',
+      isFeatured: true,
+      featuredOrder: 1,
+    },
+    {
+      title: 'Programming: Essence, Languages, and Applications',
+      description: 'A broad introduction to programming, from its core purpose and workflow to languages, tools, and real-world uses.',
+      content: `## General Characteristics of Programming
+
+Programming is the process of giving instructions to a computer in order to create programs that solve different problems. It forms the foundation of information technology and is used in nearly every field, from education to industry.
+
+The main goal of programming is to develop programs that can automatically perform specific actions, either instead of a person or with their assistance.
+
+## The Essence and Importance of Programming
+
+Programming is not only the act of writing code, but also a special way of thinking that includes:
+
+* problem analysis
+* solution design
+* algorithm development
+* program implementation
+* testing and improvement
+
+Programming plays a major role in the modern world because it drives technological progress and the creation of innovation.
+
+## Programming Languages
+
+Programming languages are the means through which people communicate with computers. They can be divided into several groups.
+
+### Low-Level Languages
+
+These languages are close to the machine's own language, such as Assembly, and require very detailed control.
+
+### High-Level Languages
+
+These languages are easier for people to understand and are widely used. Examples include:
+
+* C++
+* Java
+* Python
+* JavaScript
+
+These languages make it possible to create programs quickly and efficiently.
+
+## Types of Programming
+
+Programming can be classified according to the field of application.
+
+### Web Programming
+
+Used to build websites and web applications. Common technologies include HTML, CSS, and JavaScript.
+
+### System Programming
+
+Used to create operating systems and low-level system software.
+
+### Application Programming
+
+Used to build programs for end users, such as office applications.
+
+### Mobile Programming
+
+Used to create mobile applications.
+
+## The Programming Process
+
+Building a program usually passes through several stages:
+
+1. **Problem definition** - understand what needs to be solved
+2. **Analysis** - study the data and requirements
+3. **Algorithm development** - outline the solution steps
+4. **Coding** - write the program
+5. **Testing** - find and fix errors
+6. **Refinement** - improve the program
+
+## Main Programming Concepts
+
+### Variables
+
+Used to store data.
+
+### Conditional Statements (\`if/else\`)
+
+Used to make decisions.
+
+### Loops
+
+Used to repeat actions.
+
+### Functions
+
+Reusable blocks of code.
+
+## Programming Tools and Resources
+
+To work effectively, programmers use a variety of tools:
+
+* code editors such as Visual Studio Code
+* databases such as MySQL
+* frameworks such as Spring Framework
+* version control systems such as Git
+
+## Key Features of Programming
+
+Programming has several important characteristics:
+
+* it requires logical thinking
+* it requires precision
+* it has a creative side
+* it requires constant development
+* it is often carried out through teamwork
+
+## Applications of Programming
+
+Programming is applied in many fields:
+
+* **Technology** - software, websites, and systems
+* **Business** - data analysis and automation
+* **Medicine** - diagnostic systems
+* **Education** - learning platforms
+
+## Advantages of Programming
+
+* automates processes
+* saves time and resources
+* improves efficiency
+* creates new opportunities
+
+## Challenges of Programming
+
+Despite its advantages, programming also includes several challenges:
+
+* complexity for beginners
+* a high chance of errors
+* rapidly evolving technologies
+* security risks
+
+## Conclusion
+
+Programming is one of the most important fields of the modern world because it supports technological development and the creation of innovation. It requires both theoretical knowledge and practical skills.
+
+The correct application of programming makes it possible to solve complex problems, build efficient systems, and contribute to the development of many industries.`,
+      category: 'Programming',
+      titleHy: 'Ծրագրավորում․ էություն, լեզուներ և կիրառություններ',
+      descriptionHy: 'Ծրագրավորման լայն ակնարկ՝ դրա նպատակից ու գործընթացից մինչև լեզուները, գործիքներն ու կիրառական ոլորտները։',
+      contentHy: `## Ծրագրավորման ընդհանուր բնութագիրը
+
+Ծրագրավորումը համակարգչին հրահանգներ տալու գործընթաց է, որի միջոցով ստեղծվում են ծրագրեր՝ տարբեր խնդիրների լուծման համար։ Այն հանդիսանում է տեղեկատվական տեխնոլոգիաների հիմքը և օգտագործվում է գրեթե բոլոր ոլորտներում՝ կրթությունից մինչև արդյունաբերություն։
+
+Ծրագրավորման հիմնական նպատակն է մշակել այնպիսի ծրագրեր, որոնք կարող են ավտոմատ կերպով կատարել որոշակի գործողություններ՝ մարդու փոխարեն կամ նրա օգնությամբ։
+
+## Ծրագրավորման էությունը և նշանակությունը
+
+Ծրագրավորումը ոչ միայն կոդ գրելու գործընթաց է, այլ նաև մտածողության հատուկ ձև, որը ներառում է․
+
+* խնդիրների վերլուծություն
+* լուծման նախագծում
+* ալգորիթմի մշակում
+* ծրագրի իրականացում
+* փորձարկում և բարելավում
+
+Այն ունի մեծ նշանակություն ժամանակակից աշխարհում, քանի որ ապահովում է տեխնոլոգիական առաջընթացը և նորարարությունների ստեղծումը։
+
+## Ծրագրավորման լեզուներ
+
+Ծրագրավորման լեզուները այն միջոցներն են, որոնց միջոցով մարդը հաղորդակցվում է համակարգչի հետ։ Դրանք բաժանվում են մի քանի տեսակների․
+
+### Ցածր մակարդակի լեզուներ
+
+Այս լեզուները մոտ են համակարգչի լեզվին (օրինակ՝ Assembly) և պահանջում են մանրամասն կառավարում։
+
+### Բարձր մակարդակի լեզուներ
+
+Այս լեզուները ավելի հասկանալի են մարդու համար և լայնորեն կիրառվում են։ Օրինակներ՝
+
+* C++
+* Java
+* Python
+* JavaScript
+
+Այս լեզուները թույլ են տալիս արագ և արդյունավետ ստեղծել ծրագրեր։
+
+## Ծրագրավորման տեսակները
+
+Ծրագրավորումը կարելի է դասակարգել ըստ կիրառման ոլորտների․
+
+### Վեբ ծրագրավորում
+
+Կիրառվում է կայքերի և վեբ հավելվածների ստեղծման համար։ Օգտագործվում են տեխնոլոգիաներ՝ HTML, CSS, JavaScript։
+
+### Համակարգային ծրագրավորում
+
+Ստեղծվում են օպերացիոն համակարգեր և համակարգային ծրագրեր։
+
+### Կիրառական ծրագրավորում
+
+Ստեղծվում են ծրագրեր՝ օգտատերերի համար (օրինակ՝ գրասենյակային ծրագրեր)։
+
+### Մոբայլ ծրագրավորում
+
+Կիրառվում է բջջային հավելվածների ստեղծման համար։
+
+## Ծրագրավորման գործընթացը
+
+Ծրագրի ստեղծումը անցնում է մի քանի փուլերով․
+
+1. **Խնդրի ձևակերպում** – հասկանալ, թե ինչ խնդիր պետք է լուծվի
+2. **Վերլուծություն** – ուսումնասիրել տվյալները և պահանջները
+3. **Ալգորիթմի մշակում** – կազմել լուծման քայլերը
+4. **Կոդավորում** – գրել ծրագիրը
+5. **Փորձարկում** – գտնել և ուղղել սխալները
+6. **Կատարելագործում** – բարելավել ծրագիրը
+
+## Ծրագրավորման հիմնական հասկացություններ
+
+### Փոփոխականներ (Variables)
+
+Օգտագործվում են տվյալների պահպանման համար։
+
+### Պայմանական օպերատորներ (if/else)
+
+Օգտագործվում են որոշումներ ընդունելու համար։
+
+### Ցիկլեր (Loops)
+
+Կրկնում են գործողությունները։
+
+### Ֆունկցիաներ (Functions)
+
+Կոդի հատվածներ, որոնք կարելի է բազմակի օգտագործել։
+
+## Ծրագրավորման միջոցներ և գործիքներ
+
+Ծրագրավորման արդյունավետ իրականացման համար օգտագործվում են տարբեր գործիքներ․
+
+* Կոդի խմբագիրներ, օրինակ՝ Visual Studio Code
+* Տվյալների բազաներ, օրինակ՝ MySQL
+* Framework-ներ, օրինակ՝ Spring Framework
+* Վարկածների կառավարման համակարգեր (Git)
+
+## Ծրագրավորման առանձնահատկությունները
+
+Ծրագրավորումը ունի մի շարք կարևոր հատկանիշներ․
+
+* պահանջում է տրամաբանական մտածողություն
+* պահանջում է ճշգրտություն
+* ունի ստեղծագործական բնույթ
+* պահանջում է մշտական զարգացում
+* հաճախ իրականացվում է թիմային աշխատանքով
+
+## Ծրագրավորման կիրառությունը
+
+Ծրագրավորումը կիրառվում է բազմաթիվ ոլորտներում․
+
+* **Տեխնոլոգիաներ** – ստեղծվում են ծրագրեր, կայքեր և համակարգեր
+* **Բիզնես** – կիրառվում է տվյալների վերլուծության և ավտոմատացման համար
+* **Բժշկություն** – օգտագործվում է ախտորոշման համակարգերում
+* **Կրթություն** – օգտագործվում են ուսուցման հարթակներ
+
+## Ծրագրավորման առավելությունները
+
+* ավտոմատացնում է գործընթացները
+* խնայում է ժամանակ և ռեսուրսներ
+* բարձրացնում է արդյունավետությունը
+* ստեղծում է նոր հնարավորություններ
+
+## Ծրագրավորման խնդիրները
+
+Չնայած առավելություններին, կան նաև որոշ խնդիրներ․
+
+* բարդություն սկսնակների համար
+* սխալների մեծ հավանականություն
+* արագ զարգացող տեխնոլոգիաներ
+* անվտանգության ռիսկեր
+
+## Եզրակացություն
+
+Ծրագրավորումը հանդիսանում է ժամանակակից աշխարհի կարևորագույն ոլորտներից մեկը, որը ապահովում է տեխնոլոգիական զարգացումը և նորարարությունների ստեղծումը։ Այն պահանջում է ինչպես տեսական գիտելիքներ, այնպես էլ գործնական հմտություններ։
+
+Ծրագրավորման ճիշտ կիրառումը հնարավորություն է տալիս լուծել բարդ խնդիրներ, ստեղծել արդյունավետ համակարգեր և նպաստել տարբեր ոլորտների զարգացմանը։`,
+      categoryHy: 'Ծրագրավորում',
+      isFeatured: true,
+      featuredOrder: 2,
+    },
+    {
+      title: 'Algorithmization and Programming: How They Work Together',
+      description: 'An explanation of the connection between algorithm design and programming, from theory to practical implementation.',
+      content: `## Algorithmization and Programming
+
+Two important concepts stand at the foundation of modern information technology: **algorithmization** and **programming**. Together, they form the basis of computer science and support the solution of problems ranging from simple calculations to complex systems.
+
+## The Essence of Algorithmization
+
+Algorithmization is the process of developing a clear and logical sequence of steps for solving a problem. These steps must be simple, understandable, and complete so that they can be carried out by a computer.
+
+An algorithm should have the following characteristics:
+
+* clarity and unambiguity
+* finiteness
+* input and output data
+* efficiency
+
+Algorithmization represents the **theoretical stage** of problem solving, where the structure of the solution is formed.
+
+## The Essence of Programming
+
+Programming is the process of implementing algorithms by means of programming languages. It enables the computer to perform the actions that are described in the algorithm.
+
+Programming includes several important stages:
+
+* problem analysis
+* algorithm development
+* writing code
+* testing and fixing errors
+* program improvement
+
+In this way, programming represents the **practical stage**, where the algorithm is transformed into a real program.
+
+## The Relationship Between Algorithmization and Programming
+
+Algorithmization and programming are closely connected and cannot exist independently of each other.
+
+* The algorithm is the foundation of the program
+* Programming implements the algorithm
+* Without an algorithm, a program becomes disorganized and inefficient
+* Without programming, an algorithm remains only a theoretical idea
+
+This connection can be represented by the following chain:
+
+**Problem → Algorithm → Program → Result**
+
+In other words, the algorithm is the "thought-out solution," while the program is the realization of that solution.
+
+## The Role of the Algorithm in Programming
+
+The quality of an algorithm strongly influences how a program performs:
+
+* a good algorithm → a fast and efficient program
+* a poor algorithm → a slow and non-optimal program
+
+The algorithm determines:
+
+* how data is processed
+* in what order operations are carried out
+* how many resources are used
+
+## Joint Use of Algorithmization and Programming
+
+Combining algorithmization and programming makes it possible to build a wide range of systems:
+
+* websites and applications
+* banking and financial systems
+* games and multimedia software
+* artificial intelligence systems
+* automated control systems
+
+In all these areas, algorithms provide the logic, while programming makes that logic operational.
+
+## Example: Solving a Simple Problem
+
+**Problem** - calculate the sum of the numbers from 1 to \`n\`
+
+### Algorithm (Pseudocode)
+
+1. Enter \`n\`
+2. \`sum = 0\`
+3. Repeat from \`i = 1\` to \`n\`
+4. \`sum = sum + i\`
+5. Output \`sum\`
+
+### Programming Example (JavaScript)
+
+\`\`\`javascript
+let n = 5;
+let sum = 0;
+
+for (let i = 1; i <= n; i++) {
+    sum += i;
+}
+
+console.log(sum);
+\`\`\`
+
+This example shows how an algorithm is transformed into a working program.
+
+## The Role of Algorithmization and Programming in the Modern World
+
+These two areas strongly influence social and technological development.
+
+### Technology
+
+Algorithms power search engines, social networks, and artificial intelligence.
+
+### Education
+
+Programming has become an important educational direction that develops logical thinking.
+
+### Business
+
+Data analysis and automation are implemented through algorithms and software systems.
+
+### Medicine
+
+They are used in diagnostic and treatment-related systems.
+
+## Algorithmic Thinking
+
+Algorithmization contributes to the development of **algorithmic thinking**, which is important not only in programming but also in solving everyday problems.
+
+It includes:
+
+* breaking a problem into smaller parts
+* building a logical sequence
+* searching for optimal solutions
+
+## Conclusion
+
+Algorithmization and programming are interconnected and inseparable processes that together ensure effective problem solving. The algorithm shapes the idea and structure of the solution, while programming turns it into reality.
+
+The combination of these two areas is essential for the development of modern technologies and remains one of the primary tools of every programmer.`,
+      category: 'Algorithmization and Programming',
+      titleHy: 'Ալգորիթմացում և ծրագրավորում․ ինչպես են գործում միասին',
+      descriptionHy: 'Ալգորիթմացման և ծրագրավորման կապի բացատրություն՝ տեսական փուլից մինչև գործնական իրականացում։',
+      contentHy: `## Ալգորիթմացում և ծրագրավորում
+
+Ժամանակակից տեղեկատվական տեխնոլոգիաների հիմքում ընկած են երկու կարևոր հասկացություններ՝ **ալգորիթմացումը** և **ծրագրավորումը**։ Այս երկուսը հանդիսանում են համակարգչային գիտության հիմքը և ապահովում են տարբեր խնդիրների լուծումը՝ սկսած պարզ հաշվարկներից մինչև բարդ համակարգերի ստեղծում։
+
+## Ալգորիթմացման էությունը
+
+Ալգորիթմացումը գործընթաց է, որի ընթացքում մշակվում է խնդրի լուծման հստակ և տրամաբանական քայլերի հաջորդականություն։ Այս քայլերը պետք է լինեն պարզ, հասկանալի և ավարտուն, որպեսզի հնարավոր լինի դրանք իրականացնել համակարգչի միջոցով։
+
+Ալգորիթմը պետք է ունենա հետևյալ հատկանիշները․
+
+* հստակություն և միանշանակություն
+* ավարտելիություն
+* մուտքային և ելքային տվյալներ
+* արդյունավետություն
+
+Ալգորիթմացումը հանդիսանում է խնդրի լուծման **տեսական փուլը**, որտեղ ձևավորվում է լուծման կառուցվածքը։
+
+## Ծրագրավորման էությունը
+
+Ծրագրավորումը ալգորիթմների իրականացման գործընթացն է ծրագրավորման լեզուների միջոցով։ Այն թույլ է տալիս համակարգչին կատարել այն գործողությունները, որոնք նկարագրված են ալգորիթմում։
+
+Ծրագրավորումը ներառում է մի քանի կարևոր փուլեր․
+
+* խնդրի վերլուծություն
+* ալգորիթմի մշակում
+* կոդի գրառում
+* փորձարկում և սխալների ուղղում
+* ծրագրի կատարելագործում
+
+Այսպիսով, ծրագրավորումը հանդիսանում է **գործնական փուլ**, որտեղ ալգորիթմը վերածվում է իրական ծրագրի։
+
+## Ալգորիթմացման և ծրագրավորման փոխկապակցվածությունը
+
+Ալգորիթմացումը և ծրագրավորումը սերտորեն կապված են և չեն կարող գոյություն ունենալ միմյանցից անկախ։
+
+* Ալգորիթմը հանդիսանում է ծրագրի հիմքը
+* Ծրագրավորումը իրականացնում է ալգորիթմը
+* Առանց ալգորիթմի՝ ծրագիրը կլինի անկազմակերպ և ոչ արդյունավետ
+* Առանց ծրագրավորման՝ ալգորիթմը կմնա միայն տեսական գաղափար
+
+Այս կապը կարելի է ներկայացնել հետևյալ շղթայով․
+
+**Խնդիր → Ալգորիթմ → Ծրագիր → Արդյունք**
+
+Այսինքն՝ ալգորիթմը «մտածված լուծումն է», իսկ ծրագիրը՝ այդ լուծման իրականացումը։
+
+## Ալգորիթմի դերը ծրագրավորման մեջ
+
+Ալգորիթմի որակը մեծապես ազդում է ծրագրի աշխատանքի վրա․
+
+* լավ ալգորիթմ → արագ և արդյունավետ ծրագիր
+* վատ ալգորիթմ → դանդաղ և ոչ օպտիմալ ծրագիր
+
+Ալգորիթմը որոշում է՝
+
+* ինչպես են մշակվում տվյալները
+* ինչ հերթականությամբ են կատարվում գործողությունները
+* ինչքան ռեսուրս է օգտագործվում
+
+## Ծրագրավորման և ալգորիթմացման համատեղ կիրառությունը
+
+Ծրագրավորման և ալգորիթմացման համադրումը թույլ է տալիս ստեղծել տարբեր համակարգեր․
+
+* վեբ կայքեր և հավելվածներ
+* բանկային և ֆինանսական համակարգեր
+* խաղեր և մուլտիմեդիա ծրագրեր
+* արհեստական բանականության համակարգեր
+* ավտոմատացված կառավարման համակարգեր
+
+Այս ոլորտներում ալգորիթմները ապահովում են տրամաբանությունը, իսկ ծրագրավորումը՝ դրանց իրականացումը։
+
+## Օրինակ՝ պարզ խնդրի լուծում
+
+**Խնդիր** – հաշվել 1-ից n թվերի գումարը
+
+### Ալգորիթմ (կեղծ կոդ)
+
+1. Մուտքագրել n
+2. sum = 0
+3. Կրկնել i = 1-ից n
+4. sum = sum + i
+5. Արտածել sum
+
+### Ծրագրավորում (օրինակ՝ JavaScript)
+
+\`\`\`javascript
+let n = 5;
+let sum = 0;
+
+for (let i = 1; i <= n; i++) {
+    sum += i;
+}
+
+console.log(sum);
+\`\`\`
+
+Այս օրինակը ցույց է տալիս, թե ինչպես է ալգորիթմը վերածվում ծրագրի։
+
+## Ալգորիթմացման և ծրագրավորման դերը ժամանակակից աշխարհում
+
+Այս երկու ոլորտները մեծ ազդեցություն ունեն հասարակության զարգացման վրա․
+
+### Տեխնոլոգիաներ
+
+Ալգորիթմները կառավարում են որոնողական համակարգերը, սոցիալական ցանցերը և արհեստական բանականությունը։
+
+### Կրթություն
+
+Ծրագրավորումը դարձել է կարևոր ուսումնական ուղղություն, որը զարգացնում է տրամաբանական մտածողությունը։
+
+### Բիզնես
+
+Տվյալների վերլուծությունը և ավտոմատացումը իրականացվում են ալգորիթմների միջոցով։
+
+### Բժշկություն
+
+Օգտագործվում են հիվանդությունների ախտորոշման և բուժման համակարգերում։
+
+## Ալգորիթմական մտածողություն
+
+Ալգորիթմացումը նպաստում է **ալգորիթմական մտածողության զարգացմանը**, որը կարևոր է ոչ միայն ծրագրավորման, այլ նաև առօրյա խնդիրների լուծման համար։
+
+Այն ներառում է․
+
+* խնդրի բաժանում փոքր մասերի
+* տրամաբանական հաջորդականության կառուցում
+* օպտիմալ լուծումների որոնում
+
+## Եզրակացություն
+
+Ալգորիթմացումը և ծրագրավորումը հանդիսանում են փոխկապակցված և անբաժանելի գործընթացներ, որոնք միասին ապահովում են խնդիրների արդյունավետ լուծումը։ Ալգորիթմը ձևավորում է լուծման գաղափարը և կառուցվածքը, իսկ ծրագրավորումը այն դարձնում է իրականություն։
+
+Այս երկու ոլորտների համադրումը կարևոր է ժամանակակից տեխնոլոգիաների զարգացման համար և հանդիսանում է ծրագրավորողների հիմնական գործիքներից մեկը։`,
+      categoryHy: 'Ալգորիթմացում և ծրագրավորում',
+      isFeatured: true,
+      featuredOrder: 3,
+    },
+  ];
+
   const articles = [
+    ...featuredArticles,
     {
       title: 'Introduction to JavaScript',
       description: 'Overview of what JavaScript is and what it can do in the browser and outside.',
@@ -3738,7 +4526,7 @@ OOP-ն հաջողված է, երբ մոդելավորում ենք **ինքնո�
     const timeToRead = Math.ceil(wordCount / 200);
 
     await pool.query(
-      'INSERT INTO articles (title, description, content, category, time_to_read, title_en, title_hy, description_en, description_hy, content_en, content_hy, category_en, category_hy, video_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)',
+      'INSERT INTO articles (title, description, content, category, time_to_read, title_en, title_hy, description_en, description_hy, content_en, content_hy, category_en, category_hy, video_id, is_featured, featured_order) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)',
       [
         a.title,
         a.description,
@@ -3754,6 +4542,8 @@ OOP-ն հաջողված է, երբ մոդելավորում ենք **ինքնո�
         a.category,
         a.categoryHy,
         a.videoId || null,
+        a.isFeatured || false,
+        a.featuredOrder || null,
       ]
     );
   }

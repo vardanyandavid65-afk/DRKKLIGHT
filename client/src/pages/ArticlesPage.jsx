@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from 'react-i18next';
-import { Heart, Play, Clock, Eye, ChevronRight } from 'lucide-react';
+import { Heart, Play, Clock, Eye, ChevronRight, Sparkles } from 'lucide-react';
 import ViewToggle, { useViewMode } from '../components/ViewToggle';
 
 const CATEGORY_ALL = 'all';
@@ -58,6 +58,28 @@ const ArticlesPage = () => {
     if (selectedCategory !== CATEGORY_ALL) list = list.filter((a) => a.category === selectedCategory);
     return list;
   }, [articles, likedArticlesIds, favoritesOnly, videoOnly, selectedCategory]);
+
+  const featuredArticles = useMemo(
+    () =>
+      articles
+        .filter((article) => article.is_featured)
+        .sort((a, b) => (a.featured_order ?? 999) - (b.featured_order ?? 999)),
+    [articles]
+  );
+
+  const showFeaturedSection =
+    !favoritesOnly &&
+    !videoOnly &&
+    selectedCategory === CATEGORY_ALL &&
+    featuredArticles.length > 0;
+
+  const regularVisibleArticles = useMemo(
+    () =>
+      showFeaturedSection
+        ? visibleArticles.filter((article) => !article.is_featured)
+        : visibleArticles,
+    [showFeaturedSection, visibleArticles]
+  );
 
   if (loading) {
     return <div className="text-center text-sec" style={{ marginTop: '4rem' }}>{t('loading_articles')}</div>;
@@ -139,8 +161,129 @@ const ArticlesPage = () => {
         </div>
       </div>
 
+      {showFeaturedSection && (
+        <section
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '1rem',
+            padding: '1.4rem',
+            borderRadius: '24px',
+            border: '1px solid color-mix(in srgb, var(--primary-color) 18%, var(--border-color))',
+            background:
+              'linear-gradient(135deg, color-mix(in srgb, var(--primary-color) 10%, transparent), color-mix(in srgb, #f59e0b 7%, transparent), var(--card-bg))',
+          }}
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.45rem',
+                alignSelf: 'flex-start',
+                padding: '0.35rem 0.7rem',
+                borderRadius: '999px',
+                background: 'color-mix(in srgb, var(--primary-color) 14%, transparent)',
+                color: 'var(--primary-color)',
+                fontSize: '0.78rem',
+                fontWeight: 700,
+                letterSpacing: '0.02em',
+              }}
+            >
+              <Sparkles size={14} strokeWidth={2.2} aria-hidden />
+              {t('featured_articles')}
+            </span>
+            <p style={{ margin: 0, color: 'var(--text-secondary)', maxWidth: '760px', lineHeight: 1.6 }}>
+              {t('featured_articles_subtitle')}
+            </p>
+          </div>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+              gap: '1rem',
+            }}
+          >
+            {featuredArticles.map((article) => {
+              const accent = accentFor(article.category);
+              return (
+                <Link
+                  key={article.id}
+                  to={`/articles/${article.id}`}
+                  style={{
+                    textDecoration: 'none',
+                    color: 'inherit',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.85rem',
+                    minHeight: '100%',
+                    padding: '1.25rem',
+                    borderRadius: '20px',
+                    border: `1px solid color-mix(in srgb, ${accent} 32%, var(--border-color))`,
+                    backgroundColor: 'var(--card-bg)',
+                    boxShadow: '0 18px 32px -24px rgba(15, 23, 42, 0.35)',
+                    transition: 'transform 0.18s ease, box-shadow 0.18s ease',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.transform = 'translateY(-4px)';
+                    e.currentTarget.style.boxShadow = '0 22px 40px -24px rgba(15, 23, 42, 0.45)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = 'translateY(0)';
+                    e.currentTarget.style.boxShadow = '0 18px 32px -24px rgba(15, 23, 42, 0.35)';
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.35rem',
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.05em',
+                        color: accent,
+                      }}
+                    >
+                      <span style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: accent }} />
+                      {article.category}
+                    </span>
+                    <span style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', fontWeight: 600 }}>
+                      {article.time_to_read || 1} {t('min_read')}
+                    </span>
+                  </div>
+
+                  <h2 style={{ margin: 0, fontSize: '1.2rem', lineHeight: 1.35, fontWeight: 700, letterSpacing: '-0.02em' }}>
+                    {article.title}
+                  </h2>
+
+                  <p style={{ margin: 0, color: 'var(--text-secondary)', lineHeight: 1.6, flex: 1 }}>
+                    {article.description}
+                  </p>
+
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.4rem',
+                      color: accent,
+                      fontWeight: 700,
+                      fontSize: '0.9rem',
+                    }}
+                  >
+                    {t('hub_browse_articles')}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {/* Results */}
-      {visibleArticles.length === 0 ? (
+      {regularVisibleArticles.length === 0 ? (
         <div
           style={{
             padding: '4rem 2rem',
@@ -153,14 +296,22 @@ const ArticlesPage = () => {
           {t('no_articles_found')}
         </div>
       ) : viewMode === 'grid' ? (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-            gap: '1.25rem',
-          }}
-        >
-          {visibleArticles.map((article) => {
+        <>
+          {showFeaturedSection && (
+            <div>
+              <h2 style={{ margin: 0, fontSize: '1.4rem', fontWeight: 700, letterSpacing: '-0.02em' }}>
+                {t('more_articles')}
+              </h2>
+            </div>
+          )}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+              gap: '1.25rem',
+            }}
+          >
+          {regularVisibleArticles.map((article) => {
             const accent = accentFor(article.category);
             const showVideo = hasVideo(article);
             return (
@@ -285,10 +436,19 @@ const ArticlesPage = () => {
               </Link>
             );
           })}
-        </div>
+          </div>
+        </>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-          {visibleArticles.map((article) => {
+        <>
+          {showFeaturedSection && (
+            <div>
+              <h2 style={{ margin: 0, fontSize: '1.4rem', fontWeight: 700, letterSpacing: '-0.02em' }}>
+                {t('more_articles')}
+              </h2>
+            </div>
+          )}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+          {regularVisibleArticles.map((article) => {
             const accent = accentFor(article.category);
             const showVideo = hasVideo(article);
             return (
@@ -369,7 +529,8 @@ const ArticlesPage = () => {
               </Link>
             );
           })}
-        </div>
+          </div>
+        </>
       )}
     </div>
   );

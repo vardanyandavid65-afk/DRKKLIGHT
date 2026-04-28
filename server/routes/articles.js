@@ -12,8 +12,9 @@ router.get('/', async (req, res) => {
              COALESCE(description_${lang}, description_en, description) as description,
              COALESCE(content_${lang}, content_en, content) as content, 
              COALESCE(category_${lang}, category_en, category) as category, 
-             views, likes, time_to_read, video_id
-      FROM articles ORDER BY id ASC
+             views, likes, time_to_read, video_id, is_featured, featured_order
+      FROM articles
+      ORDER BY is_featured DESC, featured_order ASC NULLS LAST, id ASC
     `;
     const result = await db.query(query);
     res.json(result.rows);
@@ -33,7 +34,7 @@ router.get('/:id', async (req, res) => {
              COALESCE(description_${lang}, description_en, description) as description,
              COALESCE(content_${lang}, content_en, content) as content, 
              COALESCE(category_${lang}, category_en, category) as category, 
-             views, likes, time_to_read, video_id
+             views, likes, time_to_read, video_id, is_featured, featured_order
       FROM articles WHERE id = $1
     `;
     const result = await db.query(query, [req.params.id]);

@@ -2,6 +2,7 @@ require('dotenv').config();
 const express = require("express");
 const cors = require("cors");
 const bodyParser = require("body-parser");
+const path = require('path');
 const authRoutes = require('./routes/auth');
 const quizRoutes = require('./routes/quizzes');
 const articleRoutes = require('./routes/articles');
@@ -32,11 +33,6 @@ app.use((req, res, next) => {
     next();
 });
 
-// Basic Route
-app.get("/", (req, res) => {
-  res.send("Educational Platform API is running");
-});
-
 // APIs will be mounted here later
 app.use('/api/auth', authRoutes);
 app.use('/api/snippets', require('./routes/snippets'));
@@ -45,6 +41,16 @@ app.use('/api/challenges', require('./routes/challenges'));
 app.use('/api/articles', articleRoutes);
 app.use('/api/execute', executeRoutes);
 app.use('/api/ai', require('./routes/ai'));
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok' });
+});
+
+const clientDistPath = path.resolve(__dirname, '../client/dist');
+app.use(express.static(clientDistPath));
+
+app.get(/^(?!\/api).*/, (req, res) => {
+  res.sendFile(path.join(clientDistPath, 'index.html'));
+});
 
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
